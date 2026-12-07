@@ -9,14 +9,17 @@ import { redis } from '../lib/redis.js';
 export default async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
-    let path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+    let path = url.pathname.replace(/^\/api\/?/, '').replace(/^\/+|\/+$/g, '');
     // Account routes are single-segment (me-key) so they never depend on nested routing; me/key still works too.
     if (/^me-(key|purchase|orders)$/.test(path)) path = path.replace('me-', 'me/');
 
     // Endpoint publik /<kategori>/<nama> dikirim vercel.json ke /api/gw?k=<kategori>/<nama>
     // (satu segmen, tidak bergantung pada nested routing). k dibuang supaya tidak ikut jadi query endpoint.
+    const k = url.searchParams.get('k');
     if (path === 'gw') {
-      path = url.searchParams.get('k') || '';
+      path = (k || '').replace(/^\/+|\/+$/g, '');
+      url.searchParams.delete('k');
+    } else if (k !== null && k.replace(/^\/+|\/+$/g, '') === path) {
       url.searchParams.delete('k');
     }
 

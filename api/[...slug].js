@@ -1,7 +1,7 @@
 import { fail, HttpError } from '../lib/http.js';
 import { me, rotateKey, purchase, orders } from '../lib/account.js';
 import { gateway } from '../lib/gateway.js';
-import { endpointCount, catalog } from '../lib/registry.js';
+import { endpointCount, catalog, skippedEndpoints } from '../lib/registry.js';
 import { db } from '../lib/firebase.js';
 import { redis } from '../lib/redis.js';
 
@@ -22,7 +22,11 @@ export default async function handler(req, res) {
 
     if (path === 'health') {
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(200).json({ ok: true, time: new Date().toISOString() });
+      const out = { ok: true, time: new Date().toISOString() };
+      if (url.searchParams.get('debug') === '1') { // sementara: lihat endpoint yang gagal dimuat
+        out.skipped = await skippedEndpoints().catch((e) => [{ registry: String(e.message).split('\n')[0] }]);
+      }
+      return res.status(200).json(out);
     }
 
     if (path === 'catalog') {

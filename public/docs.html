@@ -103,6 +103,7 @@ h2{font-size:clamp(20px,2.4vw,24px);font-weight:600;letter-spacing:-.03em;margin
 .f label{display:flex;gap:8px;font-size:13px;font-weight:500;margin-bottom:5px}
 .f label span{color:var(--faint);font-weight:400}
 .f input,.f select{width:100%;height:38px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--bg);padding:0 12px;font:14px var(--mono)}
+.f input[type=file]{padding:6px 10px;font-family:var(--sans);font-size:13px;cursor:pointer}
 .f input:focus,.f select:focus{border-color:var(--accent)}
 .f input[readonly]{background:var(--sunken);color:var(--mid)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -235,14 +236,18 @@ const codesFor=d=>{const ok=String(d.ok||200);
   return '<h3>HTTP status codes</h3><div class="scroll"><table class="codes">'+[ok,'400','401',...(/\{/.test(d.path)?['404']:[]),'405','429','500',...(d.soon?['501']:[]),...(d.codes||[])].map(c=>{const x=CD[c];return '<tr data-code="'+c+'"><td class="'+x[0]+'">'+IC[x[0]]+'<b>'+c+'</b></td><td><strong>'+x[1]+'</strong> <span>· '+x[2]+'</span></td></tr>'}).join('')+'</table></div>'};
 
 const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,typeof v]]);
-const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · e.g. <code>'+esc(p.ph)+'</code></td></tr>').join('')+'</table></div>':'';
+const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · '+(Array.isArray(p.opts)?'options: '+p.opts.map(o=>'<code>'+esc(o)+'</code>').join(', '):'e.g. <code>'+esc(p.ph||'')+'</code>')+'</td></tr>').join('')+'</table></div>':'';
+const fieldHTML=(e,i,p)=>{const id='f'+i+p.n,lbl='<label for="'+id+'">'+esc(p.n)+'<span>'+(p.req?'required':'optional')+' · '+pin(e,p)+'</span></label>';
+  if(Array.isArray(p.opts))return '<div class="f">'+lbl+'<select id="'+id+'" data-p="'+p.n+'">'+p.opts.map(o=>'<option value="'+esc(o)+'"'+(String(o)===String(p.ph)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+  if(p.t==='file')return '<div class="f">'+lbl+'<input id="'+id+'" type="file" data-p="'+p.n+'"'+(p.accept?' accept="'+esc(p.accept)+'"':'')+'>'+(p.ph?'<p class="hint" style="margin-top:4px">'+esc(p.ph)+'</p>':'')+'</div>';
+  return '<div class="f">'+lbl+'<input id="'+id+'" data-p="'+p.n+'" placeholder="'+esc(p.ph||'')+'" autocomplete="off"></div>';};
 const fieldsFor=e=>e.image?'<h3>Response</h3><p class="hint">Mengembalikan gambar langsung (image/jpeg atau image/png), bukan JSON.</p>':'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
 /* category view */
 function category(c){
   return '<div class="view"><h1>'+esc(c.name)+'</h1><p class="lead">'+c.eps.length+' endpoint'+(c.eps.length>1?'s':'')+'. Open one, fill the fields, and press Execute. Requests are real and count against your quota.</p>'
   +c.eps.map((e,i)=>'<div class="ep'+(openEp===i?' open':'')+'" data-i="'+i+'" id="ep'+i+'"><button class="ep-q" type="button" aria-expanded="'+(openEp===i)+'"><span class="m '+e.m+'">'+e.m+'</span><span class="p">'+esc(e.path)+'</span><span class="d">'+esc(e.desc)+'</span><span class="chev" aria-hidden="true"></span></button>'
   +'<div class="ep-b"><div class="bt"><p class="hint" style="margin-top:12px">'+esc(e.desc)+'</p><button class="btn sm" style="margin-top:8px;flex:none" type="button" data-act="link" data-h="'+slug(c.name)+'/'+i+'">Copy link</button></div>'+paramsFor(e)+'<h3>Try it</h3>'
-  +e.params.map(p=>'<div class="f"><label for="f'+i+p.n+'">'+esc(p.n)+'<span>'+(p.req?'required':'optional')+' · '+pin(e,p)+'</span></label><input id="f'+i+p.n+'" data-p="'+p.n+'" placeholder="'+esc(p.ph)+'" autocomplete="off"></div>').join('')
+  +e.params.map(p=>fieldHTML(e,i,p)).join('')
   +'<div class="f"><label>API key<span>read only</span></label><input type="password" readonly value="'+ME.key+'" tabindex="-1"></div>'
   +'<div class="run"><button class="btn pri" type="button" data-run>Execute</button></div>'
   +'<div class="out"></div>'+fieldsFor(e)+codesFor(e)+'</div></div>').join('')+'</div>';
@@ -277,8 +282,10 @@ async function keyCall(btn,body,label,okMsg){
 }
 
 /* endpoint interactions */
+const readDataUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>rej(new Error('Failed to read file.'));r.readAsDataURL(f)});
 function snips(m,url,body,img){
-  const j=body?JSON.stringify(body):null,K=ME.key;
+  const safe=body?Object.fromEntries(Object.entries(body).map(([k,v])=>[k,typeof v==='string'&&v.length>140&&/^data:[^;]+;base64,/i.test(v)?v.slice(0,48)+'...<base64>':v])):null;
+  const j=safe?JSON.stringify(safe):null,K=ME.key;
   if(img)return{
   curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'" \\\n  -o result.jpg',
   node:'import { writeFile } from "node:fs/promises";\n\nconst res = await fetch("'+url+'", {\n  headers: { "'+HDR+'": "'+K+'" }\n});\nconsole.log(res.status, res.headers.get("content-type"));\nawait writeFile("result.jpg", Buffer.from(await res.arrayBuffer()));',
@@ -307,24 +314,36 @@ $('#main').addEventListener('click',async e=>{
   const cp=e.target.closest('.cp');if(cp)return copy($('.snip',ep).textContent,cp);
   const b=e.target.closest('[data-run]');if(!b)return;
   const q=new URLSearchParams(),miss=[],pa={},bd={},out=$('.out',ep);
-  $$('[data-p]',ep).forEach(i=>{const v=i.value.trim(),p=def.params.find(x=>x.n===i.dataset.p),w=pin(def,p);
-    if(v){if(w==='path')pa[p.n]=v;else if(w==='query')q.set(p.n,v);else bd[p.n]=p.t==='number'&&!isNaN(v)?Number(v):v}else if(p.req)miss.push(p.n)});
   out.classList.add('show');
+  for(const i of $$('[data-p]',ep)){
+    const p=def.params.find(x=>x.n===i.dataset.p),w=pin(def,p);
+    if(i.type==='file'){
+      const f=i.files&&i.files[0];
+      if(f){
+        if(f.size>3*1024*1024){out.innerHTML='<p class="hint c4">File terlalu besar ('+(f.size/1048576).toFixed(2)+' MB). Maksimal upload langsung 3 MB (batas payload Vercel 4.5 MB). Untuk gambar lebih besar, gunakan parameter url.</p>';return}
+        bd[p.n]=await readDataUrl(f);
+      }else if(p.req)miss.push(p.n);
+      continue;
+    }
+    const v=i.value.trim();
+    if(v){if(w==='path')pa[p.n]=v;else if(w==='query')q.set(p.n,v);else bd[p.n]=p.t==='number'&&!isNaN(v)?Number(v):v}else if(p.req)miss.push(p.n);
+  }
   if(miss.length){out.innerHTML='<p class="hint c4">Fill in the required field'+(miss.length>1?'s':'')+': '+esc(miss.join(', '))+'.</p>';return}
   const url=BASE+def.path.replace(/\{(\w+)\}/g,(_,k)=>encodeURIComponent(pa[k]||''))+(q.toString()?'?'+q:'');
   ep._s=snips(def.m,url,Object.keys(bd).length?bd:null,def.image);
   b.disabled=true;b.classList.add('busy');b.textContent='Running…';const t0=performance.now();
   const init={method:def.m,headers:{[HDR]:ME.key}};
   if(Object.keys(bd).length){init.headers['Content-Type']='application/json';init.body=JSON.stringify(bd)}
-  let code,body=null,remaining=null,img=null,imgExt='jpg';
-  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const ct=r.headers.get('Content-Type')||'';if(ct.startsWith('image/')){const bl=await r.blob();img=URL.createObjectURL(bl);imgExt=ct.includes('png')?'png':'jpg';body='['+ct+' · '+Math.round(bl.size/1024)+' KB]'}else{const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}}}
+  let code,body=null,remaining=null,img=null,imgExt='jpg',previewUrl=null;
+  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const ct=r.headers.get('Content-Type')||'';if(ct.startsWith('image/')){const bl=await r.blob();img=URL.createObjectURL(bl);imgExt=ct.includes('png')?'png':'jpg';body='['+ct+' · '+Math.round(bl.size/1024)+' KB]'}else{const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}if(body&&typeof body==='object'&&typeof body.result?.url==='string'&&/\.(jpe?g|png|webp|gif)(\?|$)/i.test(body.result.url))previewUrl=body.result.url}}
   catch(err){code='0';body={error:'Network error',message:'Could not reach the server.'}}
   const took=Math.round(performance.now()-t0);
   if(remaining&&/^\d+$/.test(remaining)){ME.left=+remaining;stats()}
   const k='c'+(code==='0'?'5':code[0]);
   b.disabled=false;b.classList.remove('busy');b.textContent='Execute';
+  const showImg=img||previewUrl;
   out.innerHTML='<h3>Request</h3><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="curl" aria-selected="true">cURL</button><button class="tab" role="tab" data-t="node" aria-selected="false">Node.js</button><button class="tab" role="tab" data-t="python" aria-selected="false">Python</button><button class="btn cp" type="button">Copy</button></div><pre class="snip" style="border-top:0;border-radius:0 0 6px 6px"></pre>'
-   +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span>'+(img?'<a class="btn sm" href="'+img+'" download="result.'+imgExt+'">Download</a>':'<button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button>')+'</div>'+(img?'<img src="'+img+'" alt="Result" style="display:block;max-width:100%;height:auto;margin:8px 0;border-radius:6px;border:1px solid rgba(128,128,128,.3)">':'')+'<pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
+   +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span>'+(img?'<a class="btn sm" href="'+img+'" download="result.'+imgExt+'">Download</a>':(previewUrl?'<a class="btn sm" href="'+esc(previewUrl)+'" target="_blank" rel="noopener">Open image</a>':'')+'<button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button>')+'</div>'+(showImg?'<img src="'+esc(showImg)+'" alt="Result" style="display:block;max-width:100%;height:auto;margin:8px 0;border-radius:6px;border:1px solid rgba(128,128,128,.3)">':'')+'<pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
    +(code==='429'?'<p class="hint c4">Your daily quota is used up. Resets in <b class="rs mono"></b>. <a class="btn pri sm" href="/profile">Upgrade plan</a></p>':'');
   HIST.unshift({t:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false}),m:def.m,p:url.replace(BASE,''),c:code,ms:took});HIST.length=Math.min(HIST.length,8);tickRs();
   $$('.tab',ep).forEach(t=>t.setAttribute('aria-selected',t.dataset.t===LANG));$('.snip',ep).textContent=ep._s[LANG];

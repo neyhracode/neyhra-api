@@ -2,18 +2,32 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/:category/:name", "destination": "/api/:category/:name" }
+    {
+      "source": "/:category([b-z0-9-][a-z0-9-]*|a|ap|a[a-oq-z0-9-][a-z0-9-]*|ap[a-hj-z0-9-][a-z0-9-]*|api[a-z0-9-]+)/:name([A-Za-z0-9-]+)",
+      "destination": "/api/:category/:name"
+    }
   ],
   "functions": {
-    "api/*.js": { "includeFiles": "lib/**" }
+    "api/*.js": {
+      "includeFiles": "lib/**"
+    }
   },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     }
   ]

@@ -355,7 +355,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
         <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark theme">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
         </button>
-        <a class="btn btn-text" href="/login">Sign in</a>
+        <a class="btn btn-text" href="/login" id="navAuth">Sign in</a>
         <a class="btn btn-primary" href="/docs">Open the docs</a>
         <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
@@ -369,7 +369,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
     <a href="#faq">FAQ</a>
     <a href="#terms">Terms of Service</a>
     <a href="#privacy">Privacy Policy</a>
-    <a href="/login">Sign in</a>
+    <a href="/login" id="sheetAuth">Sign in</a>
     <a href="/docs">Open the docs</a>
   </div>
 </header>
@@ -386,7 +386,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
             <a class="btn btn-primary btn-lg" href="/docs">Start with the docs</a>
             <a class="btn btn-line btn-lg" href="#pricing">Compare plans</a>
           </div>
-          <p class="hero-note intro" style="--d:5">The docs ask you to sign in with Google first.</p>
+          <p class="hero-note intro" style="--d:5" id="heroNote">The docs ask you to sign in with Google first.</p>
         </div>
 
         <aside class="panel intro" style="--d:3" aria-label="Daily quota clock">
@@ -963,6 +963,21 @@ $$('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
 /* anchor jumps skip the wait: anything above the viewport is shown at once */
 addEventListener('hashchange',()=>requestAnimationFrame(()=>$$('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')})));
 route();
+</script>
+<script type="module">
+/* Show the signed-in state on the home page (it is a static page, so ask Firebase). */
+try {
+  const { configured, authReady } = await import('/auth.js');
+  if (configured) {
+    const user = await authReady;
+    if (user) {
+      const nav = document.getElementById('navAuth'), sheet = document.getElementById('sheetAuth'), note = document.getElementById('heroNote');
+      if (nav) { nav.textContent = 'Profile'; nav.href = '/profile'; }
+      if (sheet) { sheet.textContent = 'Profile'; sheet.href = '/profile'; }
+      if (note) note.textContent = 'Signed in as ' + (user.email || user.displayName || 'your account') + '.';
+    }
+  }
+} catch (e) { /* stay on the signed-out view */ }
 </script>
 </body>
 </html>

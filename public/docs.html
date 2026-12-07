@@ -164,23 +164,10 @@ const BASE=location.origin,HDR='X-API-Key';
 const ME={key:'',plan:'Free',balance:0,total:500,left:0,email:'',name:''};
 const CATS=[
   {name:'General',eps:[
-    {m:'GET',path:'/api/ping',desc:'Check that your key works.',params:[],mock:{status:200,message:'pong',time:'2026-12-08T02:41:07.000Z'}},
-    {m:'GET',path:'/api/echo',desc:'Return the text you send.',params:[{n:'query',req:1,ph:'hello world'}],mock:{status:200,result:{query:'hello world',length:11}}}
-  ]},
-  {name:'Tools',eps:[
-    {m:'GET',path:'/api/shorten',desc:'Shorten a URL.',params:[{n:'url',req:1,ph:'https://example.com/a/long/link'}],mock:{status:200,result:{short:BASE+'/s/x7Kd2',original:'https://example.com/a/long/link'}}},
-    {m:'GET',path:'/api/qr',desc:'Make a QR code from text.',params:[{n:'text',req:1,ph:'https://example.com'},{n:'size',req:0,t:'number',ph:'256'}],mock:{status:200,result:{format:'png',size:256,image:'data:image/png;base64,iVBORw0KGgo...'}}}
-  ]},
-  {name:'Links',eps:[
-    {m:'POST',path:'/api/links',desc:'Create a short link.',ok:201,params:[{n:'url',req:1,ph:'https://example.com/a/long/link'},{n:'alias',req:0,ph:'my-link'}],mock:{status:201,result:{id:'my-link',short:BASE+'/s/my-link',url:'https://example.com/a/long/link'}}},
-    {m:'GET',path:'/api/links/{id}',desc:'Get one link by its id.',params:[{n:'id',in:'path',req:1,ph:'my-link'}],mock:{status:200,result:{id:'my-link',short:BASE+'/s/my-link',url:'https://example.com/a/long/link',clicks:128}}}
-  ]},
-  {name:'YouTube',eps:[
-    {m:'GET',path:'/api/ytpost',desc:'Get the full-size images of a YouTube Community Post.',params:[{n:'url',req:1,ph:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC'},{n:'max_width',req:0,t:'number',ph:'0'}],mock:{status:200,result:{postId:'UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',postUrl:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',author:'Channel name',published:'2 days ago',likes:'1.2K',text:'Post text',images:['https://yt3.ggpht.com/xxxx=s0']}}}
+    {m:'GET',path:'/api/ping',desc:'Check that your key works. Does not use your daily quota.',params:[],mock:{status:200,message:'pong',time:'2026-12-08T02:41:07.000Z'}}
   ]},
   {name:'Downloader',eps:[
-    {m:'GET',path:'/api/video-info',desc:'Get title and thumbnail of a video link. Coming soon.',soon:1,params:[{n:'url',req:1,ph:'https://example.com/watch?v=abc'}],mock:{status:200,result:{title:'Sample video title',duration:'03:42',thumbnail:'https://example.com/thumb.jpg'}}},
-    {m:'POST',path:'/api/convert',desc:'Convert a video link to audio or video. Coming soon.',soon:1,params:[{n:'url',req:1,ph:'https://example.com/watch?v=abc'},{n:'format',req:1,ph:'mp3'},{n:'bitrate',req:0,t:'number',ph:'128'}],mock:{status:200,result:{format:'mp3',bitrate:128,download:'https://api.neyhraplayground.my.id/files/c_91ab.mp3'}}}
+    {m:'GET',path:'/api/ytpost',desc:'Get the full-size images of a YouTube Community Post.',params:[{n:'url',req:1,ph:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC'},{n:'max_width',req:0,t:'number',ph:'0'}],mock:{status:200,result:{postId:'UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',postUrl:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',author:'Channel name',published:'2 days ago',likes:'1.2K',text:'Post text',images:['https://yt3.ggpht.com/xxxx=s0']}}}
   ]}
 ];
 /* GET sends fields in the query string, POST sends a JSON body; {name} in a path is a path param */

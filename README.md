@@ -5,7 +5,7 @@ public/            situs statis: index, docs, login, profile, 404, auth.js, fire
 api/[...slug].js   satu serverless function untuk semua /api/*
 lib/               kode server (Firebase Admin, Redis, rate limit)
 lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...) + index.js sebagai daftar
-vercel.json        cleanUrls (/docs, /login) + rewrite /s/:code -> short link
+vercel.json        cleanUrls (/docs, /login)
 firestore.rules    kunci Firestore: browser tidak boleh akses langsung
 ```
 
@@ -15,7 +15,7 @@ firestore.rules    kunci Firestore: browser tidak boleh akses langsung
 |---|---|
 | Firebase Auth | Login Google (di browser) |
 | Firestore | Data permanen: `users/{uid}` (plan, saldo, api key), `keys/{sha256}` |
-| Upstash Redis | Cepat dan sementara: hitung kuota harian per user, cache API key -> user, short link + klik, counter "Requests served" |
+| Upstash Redis | Cepat dan sementara: hitung kuota harian per user, cache API key -> user, counter "Requests served" |
 
 Kenapa Redis: tiap request API harus cek kuota dan menambah hitungan. Kalau itu ke Firestore, boros
 (batas gratis 50 ribu baca / 20 ribu tulis per hari) dan lambat. Redis memang dibuat untuk ini.
@@ -65,9 +65,9 @@ beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo
 
 ## Endpoint
 Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
-`GET /api/ping`, `GET /api/echo?query=`, `GET /api/shorten?url=`, `GET /api/qr?text=&size=`,
-`POST /api/links {url, alias?}`, `GET /api/links/{id}`,
-`GET /api/ytpost?url=<link post atau id>&max_width=0` (URL gambar full-res dari YouTube Community Post).
-`GET /api/video-info` dan `POST /api/convert` masih mengembalikan 501 (belum dibuat).
-Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /s/{code}` (redirect).
+`GET /api/ping` (cek key, tidak memotong kuota), `GET /api/ytpost?url=<link post atau id>&max_width=0`
+(URL gambar full-res dari YouTube Community Post, kategori Downloader).
+Tanpa key: `GET /api/health`, `GET /api/stats`.
+API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
+Endpoint tanpa kuota: tambahkan `free: true` di file endpoint-nya.
 Untuk situs: `GET /api/me`, `POST /api/me/key`, `POST /api/me/purchase`, `GET /api/me/orders` (pakai token login Firebase).

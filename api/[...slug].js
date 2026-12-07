@@ -1,6 +1,6 @@
 import { fail, HttpError } from '../lib/http.js';
 import { me, rotateKey, purchase, orders } from '../lib/account.js';
-import { gateway, redirectShort } from '../lib/gateway.js';
+import { gateway } from '../lib/gateway.js';
 import { ENDPOINT_COUNT } from '../lib/endpoints/index.js';
 import { db } from '../lib/firebase.js';
 import { redis } from '../lib/redis.js';
@@ -42,8 +42,6 @@ export default async function handler(req, res) {
       if (req.method !== 'GET') throw new HttpError(405, 'Method not allowed.');
       return await orders(req, res);
     }
-
-    if (path.startsWith('s/')) return await redirectShort(req, res, path.slice(2));
 
     return await gateway(req, res, path, url);
   } catch (e) {

@@ -3,8 +3,12 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/general/:name",
-      "destination": "/api/gw?k=general/:name"
+      "source": "/information/:name",
+      "destination": "/api/gw?k=information/:name"
+    },
+    {
+      "source": "/search/:name",
+      "destination": "/api/gw?k=search/:name"
     },
     {
       "source": "/downloader/:name",
@@ -13,6 +17,10 @@
     {
       "source": "/maker/:name",
       "destination": "/api/gw?k=maker/:name"
+    },
+    {
+      "source": "/tools/:name",
+      "destination": "/api/gw?k=tools/:name"
     },
     {
       "source": "/:category([b-z0-9-][a-z0-9-]*|a|ap|a[a-oq-z0-9-][a-z0-9-]*|ap[a-hj-z0-9-][a-z0-9-]*|api[a-z0-9-]+)/:name([A-Za-z0-9-]+)",

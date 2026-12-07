@@ -196,7 +196,7 @@ const tickRs=()=>$$('.rs').forEach(x=>x.textContent=resetIn());setInterval(tickR
 const histHTML=()=>HIST.length?'<div class="scroll"><table class="codes">'+HIST.map(h=>'<tr><td class="c'+h.c[0]+'"><b>'+h.c+'</b></td><td><span class="mt">'+h.m+'</span> '+esc(h.p)+' <span>· '+h.ms+' ms · '+h.t+'</span></td></tr>').join('')+'</table></div>':'<p class="empty">No requests yet. Run an endpoint and it will show up here.</p>';
 const num=n=>n.toLocaleString('en-US');
 function overview(){
-  const total=CATS.reduce((n,c)=>n+c.eps.length,0),cmd='curl "'+BASE+'/api/ping" -H "'+HDR+': '+ME.key+'"';
+  const total=CATS.reduce((n,c)=>n+c.eps.length,0),cmd='curl "'+BASE+'/general/ping" -H "'+HDR+': '+ME.key+'"';
   return '<div class="view"><h1>Overview</h1><p class="lead">Signed in as <b>'+esc(ME.email)+'</b>. Copy your key, then pick a category on the left to try endpoints.</p>'
   +'<h2>Quick start</h2><div class="box"><ol class="steps"><li><b>Copy your key</b> from the section below.</li><li><b>Send a request</b> to <code>'+BASE+'</code> with your key in the <code>'+HDR+'</code> header.</li><li><b>Read the response.</b> Check the status code first, then the JSON body.</li></ol>'
   +'<div style="padding:0 16px 16px;display:flex;gap:8px;align-items:flex-start"><pre style="flex:1;min-width:0">'+esc(cmd)+'</pre><button class="btn sm" type="button" data-act="copytxt" data-txt="'+esc(cmd)+'">Copy</button></div></div>'

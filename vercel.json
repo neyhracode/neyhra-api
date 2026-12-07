@@ -1,6 +1,9 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/:category/:name", "destination": "/api/:category/:name" }
+  ],
   "functions": {
     "api/*.js": { "includeFiles": "lib/**" }
   },

@@ -2,10 +2,10 @@
 
 ```
 public/            situs statis: index, docs, login, profile, 404, auth.js, firebase-config.js
-api/[...slug].js   satu serverless function untuk semua /api/*
+api/[...slug].js   satu serverless function untuk semua /api/* dan endpoint /<kategori>/<nama>
 lib/               kode server (Firebase Admin, Redis, rate limit)
 lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...), terbaca otomatis oleh lib/registry.js
-vercel.json        cleanUrls (/docs, /login)
+vercel.json        cleanUrls (/docs, /login) + rewrite /:kategori/:nama -> /api/:kategori/:nama
 firestore.rules    kunci Firestore: browser tidak boleh akses langsung
 ```
 
@@ -58,7 +58,7 @@ Harga ada di `lib/plans.js` (`prices`), **ubah sesuai harga aslimu**. Beli plan 
 beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo masih manual lewat Firestore (`balance`).
 
 ## Menambah endpoint baru
-Buat SATU file di `lib/endpoints/` (nama file = nama path, mis. `hello.js` -> `GET /api/hello`). Selesai:
+Buat SATU file di `lib/endpoints/` (path = `/<kategori>/<nama file>`, mis. category `General` + `hello.js` -> `GET /general/hello`). Selesai:
 daftar endpoint dan docs terbaca otomatis (docs mengambilnya dari `GET /api/catalog`).
 
 ```js
@@ -81,9 +81,9 @@ Kalau endpoint butuh paket npm baru, tambahkan juga `import 'nama-paket';` di `l
 
 ## Endpoint
 Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
-`GET /api/ping` (cek key, tidak memotong kuota), `GET /api/ytpost?url=<link post atau id>&max_width=0`
+`GET /general/ping` (cek key, tidak memotong kuota), `GET /downloader/ytpost?url=<link post atau id>&max_width=0`
 (URL gambar full-res dari YouTube Community Post, kategori Downloader).
-`GET /api/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file `lib/endpoints/_canvas-tulis.cjs`).
+`GET /maker/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file `lib/endpoints/_canvas-tulis.cjs`).
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

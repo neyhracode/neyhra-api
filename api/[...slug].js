@@ -9,7 +9,9 @@ import { redis } from '../lib/redis.js';
 export default async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+    let path = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+    // Account routes are single-segment (me-key) so they never depend on nested routing; me/key still works too.
+    if (/^me-(key|purchase|orders)$/.test(path)) path = path.replace('me-', 'me/');
 
     if (path === 'health') {
       res.setHeader('Cache-Control', 'no-store');

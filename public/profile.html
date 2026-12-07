@@ -138,7 +138,7 @@ async function buy(){
   if(!armed){armed=true;summary();clearTimeout(armT);armT=setTimeout(()=>{armed=false;summary()},4000);return}
   armed=false;clearTimeout(armT);b.disabled=true;b.textContent='Working…';msg.className='msg';msg.textContent='';
   try{
-    await A.apiFetch('/api/me/purchase',{method:'POST',body:{plan:sel.plan,days:sel.days}});
+    await A.apiFetch('/api/me-purchase',{method:'POST',body:{plan:sel.plan,days:sel.days}});
     ME=await A.apiFetch('/api/me');render();
     const m=$('#buyMsg');m.className='msg ok';m.textContent='Done. Your plan is active.';
   }catch(e){msg.className='msg er';msg.textContent=e.message;summary()}
@@ -146,7 +146,7 @@ async function buy(){
 async function loadOrders(){
   const box=$('#orders');
   try{
-    const {orders}=await A.apiFetch('/api/me/orders');
+    const {orders}=await A.apiFetch('/api/me-orders');
     box.innerHTML=orders.length?'<div class="scroll"><table><tr><th>Date (GMT+7)</th><th>Plan</th><th>Amount</th></tr>'+orders.map(o=>'<tr><td>'+fmtDate(o.at)+'</td><td>'+(o.plan==='vip'?'VIP':'Premium')+' · '+o.days+' day'+(o.days>1?'s':'')+(o.extended?' · extended':'')+'</td><td>'+rp(o.price)+'</td></tr>').join('')+'</table></div>':'<p class="empty">No orders yet.</p>';
   }catch(e){box.innerHTML='<p class="empty">Could not load orders: '+esc(e.message)+'</p>'}
 }

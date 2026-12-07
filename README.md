@@ -70,4 +70,4 @@ Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
 Tanpa key: `GET /api/health`, `GET /api/stats`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Endpoint tanpa kuota: tambahkan `free: true` di file endpoint-nya.
-Untuk situs: `GET /api/me`, `POST /api/me/key`, `POST /api/me/purchase`, `GET /api/me/orders` (pakai token login Firebase).
+Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

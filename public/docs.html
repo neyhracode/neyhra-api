@@ -276,7 +276,7 @@ addEventListener('hashchange',route);
 async function keyCall(btn,body,label,okMsg){
   const msg=$('#keyMsg');btn.disabled=true;btn.textContent='Working…';
   try{
-    const r=await A.apiFetch('/api/me/key',{method:'POST',body});
+    const r=await A.apiFetch('/api/me-key',{method:'POST',body});
     ME.key=r.apiKey;const k=$('#key');k.value=ME.key;k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');
     const c=$('#ckey');if(c)c.value='';msg.textContent=okMsg;
   }catch(e){msg.textContent=e.message}

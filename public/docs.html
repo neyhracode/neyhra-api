@@ -162,14 +162,7 @@ pre{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-
    The `mock` field on each endpoint is only the example response shown in the Response fields table. */
 const BASE=location.origin,HDR='X-API-Key';
 const ME={key:'',plan:'Free',balance:0,total:500,left:0,email:'',name:''};
-const CATS=[
-  {name:'General',eps:[
-    {m:'GET',path:'/api/ping',desc:'Check that your key works. Does not use your daily quota.',params:[],mock:{status:200,message:'pong',time:'2026-12-08T02:41:07.000Z'}}
-  ]},
-  {name:'Downloader',eps:[
-    {m:'GET',path:'/api/ytpost',desc:'Get the full-size images of a YouTube Community Post.',params:[{n:'url',req:1,ph:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC'},{n:'max_width',req:0,t:'number',ph:'0'}],mock:{status:200,result:{postId:'UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',postUrl:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',author:'Channel name',published:'2 days ago',likes:'1.2K',text:'Post text',images:['https://yt3.ggpht.com/xxxx=s0']}}}
-  ]}
-];
+let CATS=[]; /* diisi dari /api/catalog (lihat lib/endpoints.js) */
 /* GET sends fields in the query string, POST sends a JSON body; {name} in a path is a path param */
 const pin=(d,p)=>p.in||(d.m==='GET'?'query':'body');
 const CD={'200':['ok','OK','The request worked.'],'201':['ok','Created','The resource was created.'],
@@ -239,7 +232,7 @@ const IC={ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-
  er:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.2"/></svg>',
  wn:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.6v.2"/></svg>'};
 const codesFor=d=>{const ok=String(d.ok||200);
-  return '<h3>HTTP status codes</h3><div class="scroll"><table class="codes">'+[ok,'400','401',...(/\{/.test(d.path)?['404']:[]),'405','429','500',...(d.soon?['501']:[]),...(d.path==='/api/ytpost'?['404','502']:[])].map(c=>{const x=CD[c];return '<tr data-code="'+c+'"><td class="'+x[0]+'">'+IC[x[0]]+'<b>'+c+'</b></td><td><strong>'+x[1]+'</strong> <span>· '+x[2]+'</span></td></tr>'}).join('')+'</table></div>'};
+  return '<h3>HTTP status codes</h3><div class="scroll"><table class="codes">'+[ok,'400','401',...(/\{/.test(d.path)?['404']:[]),'405','429','500',...(d.soon?['501']:[]),...(d.codes||[])].map(c=>{const x=CD[c];return '<tr data-code="'+c+'"><td class="'+x[0]+'">'+IC[x[0]]+'<b>'+c+'</b></td><td><strong>'+x[1]+'</strong> <span>· '+x[2]+'</span></td></tr>'}).join('')+'</table></div>'};
 
 const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,typeof v]]);
 const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · e.g. <code>'+esc(p.ph)+'</code></td></tr>').join('')+'</table></div>':'';
@@ -345,6 +338,7 @@ async function boot(){
     const user=await A.authReady;
     if(!user){location.replace('/login?next='+encodeURIComponent('/docs'+location.hash));return}
     A.onUser(u=>{if(!u&&!leaving)location.replace('/login?next=/docs')});
+    CATS=await (await fetch('/api/catalog')).json();
     await refreshMe();
     const so=$('#signout');so.hidden=false;
     so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')};

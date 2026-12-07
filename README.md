@@ -4,7 +4,7 @@
 public/            situs statis: index, docs, login, profile, 404, auth.js, firebase-config.js
 api/[...slug].js   satu serverless function untuk semua /api/*
 lib/               kode server (Firebase Admin, Redis, rate limit)
-lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...) + index.js sebagai daftar
+lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...), terbaca otomatis oleh lib/registry.js
 vercel.json        cleanUrls (/docs, /login)
 firestore.rules    kunci Firestore: browser tidak boleh akses langsung
 ```
@@ -58,16 +58,31 @@ Harga ada di `lib/plans.js` (`prices`), **ubah sesuai harga aslimu**. Beli plan 
 beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo masih manual lewat Firestore (`balance`).
 
 ## Menambah endpoint baru
-1. Buat `lib/endpoints/namanya.js` berisi `export default { method:'GET', path:/^namanya$/, handler: async (ctx)=>({status:200,result:{...}}) }`
-   (`ctx` punya `uid`, `query`, `body`, `origin`).
-2. Daftarkan di `lib/endpoints/index.js`.
-3. Tambahkan ke `CATS` di `public/docs.html` supaya muncul di docs. Kuota dan auth otomatis.
+Buat SATU file di `lib/endpoints/` (nama file = nama path, mis. `hello.js` -> `GET /api/hello`). Selesai:
+daftar endpoint dan docs terbaca otomatis (docs mengambilnya dari `GET /api/catalog`).
+
+```js
+import { text } from './_util.js';   // _util.js juga mengekspor HttpError
+
+export default {
+  category: 'General',            // kategori di docs (kategori baru otomatis dibuat)
+  desc: 'Sapa seseorang.',
+  // method: 'POST',              // default GET (GET pakai query, POST pakai JSON body)
+  // free: true,                  // tidak memotong kuota harian (key tetap dicek)
+  params: [{ n: 'name', req: 1, ph: 'Budi' }],        // input di docs (t:'number' untuk angka)
+  example: { status: 200, result: { message: 'Halo Budi' } },
+  // codes: ['404'],              // kode error tambahan di docs
+  run: (ctx) => ({ status: 200, result: { message: 'Halo ' + text(ctx.query.name, 50, 'name') } }),
+};
+```
+`ctx` berisi `uid`, `query`, `body`, `origin`. Input salah: `throw new HttpError(400, 'pesan')`.
+Auth dan kuota otomatis. File berawalan `_` tidak dianggap endpoint. File yang rusak dilewati (dicatat di log), endpoint lain tetap jalan.
+Kalau endpoint butuh paket npm baru, tambahkan juga `import 'nama-paket';` di `lib/registry.js` supaya ikut dibundel Vercel.
 
 ## Endpoint
 Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
 `GET /api/ping` (cek key, tidak memotong kuota), `GET /api/ytpost?url=<link post atau id>&max_width=0`
 (URL gambar full-res dari YouTube Community Post, kategori Downloader).
-Tanpa key: `GET /api/health`, `GET /api/stats`.
+Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
-Endpoint tanpa kuota: tambahkan `free: true` di file endpoint-nya.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

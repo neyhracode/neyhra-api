@@ -1,7 +1,7 @@
 import { fail, HttpError } from '../lib/http.js';
 import { me, rotateKey, purchase, orders } from '../lib/account.js';
 import { gateway } from '../lib/gateway.js';
-import { ENDPOINT_COUNT } from '../lib/endpoints/index.js';
+import { endpointCount, catalog } from '../lib/registry.js';
 import { db } from '../lib/firebase.js';
 import { redis } from '../lib/redis.js';
 
@@ -18,13 +18,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, time: new Date().toISOString() });
     }
 
+    if (path === 'catalog') {
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      return res.status(200).json(await catalog());
+    }
+
     if (path === 'stats') {
-      const [users, requests] = await Promise.all([
+      const [users, requests, endpoints] = await Promise.all([
         db().collection('users').count().get().then((s) => s.data().count),
         redis().get('stats:requests'),
+        endpointCount(),
       ]);
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-      return res.status(200).json({ users, requests: Number(requests) || 0, endpoints: ENDPOINT_COUNT });
+      return res.status(200).json({ users, requests: Number(requests) || 0, endpoints });
     }
 
     if (path === 'me') {

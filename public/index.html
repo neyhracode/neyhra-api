@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NeyhraAPI: One Gateway for Every Integration</title>
+<meta name="description" content="NeyhraAPI is a REST API gateway for bots, web apps, and automation. Free plan with 500 requests a day, paid plans by the day or month.">
+<meta name="theme-color" content="#5b3fc4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NeyhraAPI: One Gateway for Every Integration">
+<meta property="og:description" content="REST API gateway for bots, web apps, and automation. Free plan with 500 requests a day.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3fc4'/%3E%3Ctext x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Palette: neutral base + one professional violet. No gradients. */
+:root{
+  --bg:#f6f6f8;--surface:#fff;--sunken:#efeef3;
+  --ink:#17151f;--mid:#5b5966;--faint:#6a6875;
+  --line:#e3e2e9;--line-2:#cfcdd8;
+  --accent:#5b3fc4;--accent-hover:#4c33a8;--accent-ink:#fff;--accent-soft:#efebfb;--accent-text:#4a31a8;
+  --ok:#1f7a4d;--warn:#a1361f;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;
+  --pad:clamp(16px,4vw,32px);
+  --sans:'Instrument Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#111015;--surface:#18171e;--sunken:#1e1d25;
+  --ink:#ecebf1;--mid:#a6a4b1;--faint:#8a8896;
+  --line:#2a2833;--line-2:#3a3845;
+  --accent:#9d89f6;--accent-hover:#b1a1f8;--accent-ink:#15102b;--accent-soft:#241e40;--accent-text:#b7a9f9;
+  --ok:#5fcf98;--warn:#f08c74;
+  color-scheme:dark;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-padding-top:80px;-webkit-font-smoothing:antialiased;background:var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh;display:flex;flex-direction:column;font-feature-settings:'tnum'}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a[href],button,summary,label[for]{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.container{width:100%;max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:var(--r-sm);text-decoration:none;font-weight:500;transition:top .15s}
+.skip:focus{top:12px}
+main:focus{outline:none}
+/* print: legal pages print as clean documents */
+@media print{
+  header,footer,.toc,.switch,.legal-back,.menu-btn,.skip{display:none!important}
+  body{background:#fff;color:#000}
+  .legal{display:block}
+  .legal-section p,.legal-section li{color:#222}
+  .legal-section{break-inside:avoid}
+}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.navbar{display:flex;align-items:center;gap:24px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.logo-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:14px;font-weight:700}
+.logo b{font-weight:600;color:var(--mid)}
+.nav-links{display:flex;gap:4px;list-style:none;margin-left:12px}
+.nav-links a{display:block;font-size:14px;color:var(--mid);text-decoration:none;padding:6px 10px;border-radius:var(--r-sm);transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--ink);background:var(--sunken)}
+.nav-links a[aria-current]{color:var(--ink);font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:36px;height:36px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;transition:border-color .15s,background .15s}
+.icon-btn:hover{border-color:var(--line-2);background:var(--sunken)}
+.icon-btn:active{transform:translateY(1px)}
+.icon-btn svg{width:16px;height:16px}
+.menu-btn{display:none}
+
+/* buttons */
+.btn{font:500 14px var(--sans);letter-spacing:-.005em;height:36px;padding:0 14px;border-radius:var(--r-sm);border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-line{background:var(--surface);border-color:var(--line-2);color:var(--ink)}
+.btn-line:hover{border-color:var(--ink)}
+.btn-text{color:var(--ink)}
+.btn-text:hover{background:var(--sunken)}
+.btn-lg{height:44px;padding:0 18px;font-size:15px}
+
+/* views */
+.page-view{display:none}.page-view.active{display:block}
+main{flex:1}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,72px) 0 clamp(32px,4vw,48px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,64px);align-items:start}
+h1{font-size:clamp(38px,5.6vw,68px);font-weight:600;line-height:1.02;letter-spacing:-.04em}
+h1 em{font-style:normal;color:var(--accent-text)}
+.hero-desc{max-width:520px;margin-top:22px;color:var(--mid);font-size:16.5px;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero-note{margin-top:14px;font-size:13px;color:var(--mid)}
+
+/* quota clock panel: identity motif = the UTC day that every quota lives in */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mid)}
+.panel-head b{font:500 13px var(--mono);color:var(--ink)}
+.clock{padding:18px 16px 16px}
+.clock-label{font-size:13px;color:var(--mid)}
+.clock-value{font:500 clamp(34px,4vw,44px)/1.1 var(--mono);letter-spacing:-.03em;margin-top:4px}
+.day{margin-top:16px}
+.day-bar{position:relative;height:8px;border-radius:4px;background:var(--sunken);overflow:hidden}
+.day-bar i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--accent);border-radius:4px}
+.day-ticks{display:flex;justify-content:space-between;margin-top:6px;font:11px var(--mono);color:var(--faint)}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span:last-child{font-family:var(--mono);font-size:13px}
+.row .code{display:inline-block;min-width:34px;font:500 12px var(--mono);margin-right:8px}
+.row .c200{color:var(--ok)}.row .c429{color:var(--warn)}
+.row small{color:var(--mid);font-size:13px}
+
+/* live status strip */
+.status{margin-top:clamp(32px,4vw,48px);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.status-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mid)}
+.status-head strong{color:var(--ink);font-weight:500}
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:14px 16px 16px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat-label{font-size:13px;color:var(--mid)}
+.stat-value{font:500 26px/1.2 var(--mono);letter-spacing:-.03em;margin-top:6px;min-height:31px}
+.stat-value.none{color:var(--faint)}
+.skel{display:inline-block;width:70%;height:22px;border-radius:4px;background:var(--sunken);vertical-align:middle}
+.status-msg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mid)}
+.status-msg[hidden]{display:none}
+.status-msg.err{color:var(--warn)}
+.status-msg button{font:500 13px var(--sans);background:none;border:1px solid var(--line-2);color:var(--ink);border-radius:var(--r-sm);height:30px;padding:0 10px}
+.status-msg button:hover{border-color:var(--ink)}
+
+/* sections */
+.sec{padding:clamp(48px,6vw,80px) 0;border-top:1px solid var(--line)}
+.label{display:flex;gap:10px;font-size:13px;color:var(--mid);margin-bottom:12px}
+.label b{font:500 13px var(--mono);color:var(--accent-text)}
+h2{font-size:clamp(26px,3.2vw,38px);font-weight:600;line-height:1.12;letter-spacing:-.03em}
+.sec-sub{margin-top:12px;color:var(--mid);max-width:560px}
+
+/* features: hairline list, not cards. First item spans wider: it is the entry point. */
+.feat-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:32px}
+.feat-head .sec-sub{margin-top:0;justify-self:end}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.feat li{list-style:none;padding:18px 20px 22px 0;border-bottom:1px solid var(--line)}
+.feat li+li{padding-left:20px;border-left:1px solid var(--line)}
+.feat li:nth-child(3n+1){padding-left:0;border-left:0}
+.feat-n{font:500 12px var(--mono);color:var(--faint)}
+.feat h3{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-top:10px;line-height:1.25}
+.feat p{margin-top:8px;font-size:14.5px;color:var(--mid);line-height:1.6}
+.feat code{font:13px var(--mono);background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--ink)}
+
+/* pricing: one comparison block so rows line up across plans */
+.price-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.plan{display:flex;flex-direction:column;padding:22px;border-right:1px solid var(--line)}
+.plan:last-child{border-right:0}
+.plan-name{font-size:15px;font-weight:600}
+.plan-desc{margin-top:4px;font-size:14px;color:var(--mid);min-height:44px}
+.plan-price{display:flex;align-items:baseline;gap:6px;margin-top:20px}
+.plan-price .cur{font:500 14px var(--mono);color:var(--mid)}
+.plan-price .val{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.plan-price .per{font-size:14px;color:var(--mid)}
+.quota{margin-top:18px}
+.quota-bar{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden}
+.quota-bar i{display:block;height:100%;width:var(--w);background:var(--accent);border-radius:3px}
+.quota-cap{display:flex;justify-content:space-between;margin-top:6px;font:12px var(--mono);color:var(--mid)}
+.plan ul{list-style:none;margin:18px 0 22px;flex:1}
+.plan li{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.plan li svg{width:14px;height:14px;margin-top:3px;color:var(--accent-text)}
+.plan li.no{color:var(--mid)}
+.plan li.no svg{color:var(--faint)}
+.plan .btn{width:100%}
+.price-notes{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:16px;font-size:14px;color:var(--mid)}
+.price-notes p{padding:12px 0}
+.price-notes p+p{padding-left:20px;border-left:1px solid var(--line);margin-left:20px}
+.price-notes strong{color:var(--ink);font-weight:500}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,64px)}
+.faq-aside{align-self:start;position:sticky;top:96px}
+.faq-aside p{margin-top:12px;color:var(--mid);font-size:14.5px}
+.faq-aside a{color:var(--accent-text);font-weight:500}
+.faq-list{border-top:1px solid var(--ink)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr 20px;gap:16px;align-items:center;padding:16px 0;cursor:pointer;font-size:16px;font-weight:500;letter-spacing:-.01em}
+.faq-q:hover{color:var(--accent-text)}
+.faq-q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.faq-icon{position:relative;width:12px;height:12px;justify-self:end}
+.faq-icon::before,.faq-icon::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:currentColor;transition:transform .2s}
+.faq-icon::after{transform:rotate(90deg)}
+.faq-item.open .faq-icon::after{transform:rotate(0)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden;color:var(--mid);font-size:15px;line-height:1.65;max-width:640px}
+.faq-a p{padding-bottom:18px}
+.faq-a a{color:var(--accent-text)}
+
+/* legal */
+.legal-top{padding:clamp(32px,5vw,56px) 0 0}
+.switch{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);gap:2px}
+.switch a{font-size:14px;text-decoration:none;color:var(--mid);padding:6px 12px;border-radius:7px;transition:background .15s,color .15s}
+.switch a:hover{color:var(--ink);background:var(--sunken)}
+.switch a[aria-current]{background:var(--accent-soft);color:var(--accent-text);font-weight:500}
+.legal-top h1{font-size:clamp(34px,5vw,54px);margin-top:20px}
+.legal-updated{margin-top:8px;font-size:14px;color:var(--mid)}
+.legal{display:grid;grid-template-columns:220px minmax(0,700px);gap:clamp(32px,6vw,80px);padding:32px 0 80px;margin-top:28px;border-top:1px solid var(--line)}
+.toc{position:sticky;top:96px;align-self:start}
+.toc-title{font-size:13px;color:var(--mid);margin-bottom:10px}
+.toc ol{list-style:none;border-left:1px solid var(--line)}
+.toc a{display:grid;grid-template-columns:24px 1fr;padding:4px 0 4px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13.5px;color:var(--mid);text-decoration:none;line-height:1.4}
+.toc a span{font:11.5px var(--mono);padding-top:2px}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--accent-text);border-left-color:var(--accent);font-weight:500}
+.legal-intro{font-size:16.5px;line-height:1.7;color:var(--ink)}
+.legal-intro a,.legal-section a,.legal-contact a{color:var(--accent-text)}
+.legal-section{padding-top:28px;margin-top:28px;border-top:1px solid var(--line)}
+.legal-section h2{display:grid;grid-template-columns:40px 1fr;font-size:19px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px;line-height:1.3}
+.legal-section h2 .num{font:500 12px var(--mono);color:var(--faint);padding-top:5px}
+.legal-section p,.legal-section li{font-size:15px;line-height:1.75;color:var(--mid)}
+.legal-section p{margin:0 0 10px 40px}
+.legal-section ul{margin:0 0 10px 40px;padding-left:18px}
+.legal-section li{margin-bottom:6px}
+.legal-section li::marker{color:var(--faint)}
+.legal-section strong{color:var(--ink);font-weight:600}
+.legal-contact{margin-top:28px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.legal-contact h3{font-size:13px;color:var(--mid);font-weight:500;margin-bottom:8px}
+.legal-contact p{font-size:15px;line-height:1.9}
+.legal-back{display:inline-flex;margin-top:28px}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:var(--surface)}
+.foot{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:24px 0;font-size:14px;color:var(--mid)}
+.foot-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+.foot-links a{text-decoration:none;color:var(--mid);padding:6px 0}
+.foot-links a:hover{color:var(--ink);text-decoration:underline}
+
+/* mobile sheet */
+.sheet{display:none}
+@media (max-width:899px){
+  .nav-links,.nav-actions .btn-text{display:none}
+  .menu-btn{display:grid}
+  .sheet{position:fixed;inset:60px 0 auto;z-index:49;background:var(--bg);border-bottom:1px solid var(--line);padding:8px var(--pad) 16px}
+  .sheet.open{display:block}
+  .sheet a{display:flex;align-items:center;min-height:44px;font-size:16px;text-decoration:none;border-bottom:1px solid var(--line)}
+  .sheet a:last-child{border-bottom:0}
+  .hero-grid,.feat-head,.faq-grid{grid-template-columns:1fr}
+  .feat-head .sec-sub{justify-self:start}
+  .faq-aside{position:static}
+  .feat{grid-template-columns:1fr 1fr}
+  .feat li,.feat li+li{padding:18px 16px 20px 0;border-left:0}
+  .feat li:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+  .plans{grid-template-columns:1fr}
+  .plan{border-right:0;border-bottom:1px solid var(--line)}
+  .plan:last-child{border-bottom:0}
+  .status-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .legal{grid-template-columns:1fr}
+  .toc{display:none}
+}
+@media (max-width:899px){
+  .icon-btn{width:44px;height:44px}
+  .logo{min-height:44px}
+  .btn{height:44px}
+  .foot-links a{display:inline-flex;align-items:center;min-height:44px}
+  .status-msg button{height:44px;padding:0 14px}
+}
+@media (max-width:560px){
+  .nav-actions .btn-primary{display:none}
+  .feat{grid-template-columns:1fr}
+  .feat li:nth-child(even){padding-left:0;border-left:0}
+  .price-notes{grid-template-columns:1fr}
+  .price-notes p+p{padding-left:0;margin-left:0;border-left:0;border-top:1px solid var(--line)}
+  .foot{grid-template-columns:1fr}
+  .legal-section p,.legal-section ul{margin-left:0}
+  .legal-section h2{grid-template-columns:32px 1fr}
+  .hero-actions .btn{flex:1 1 100%}
+}
+/* ---------- motion (dial 2) ----------
+   Purpose: the hero intro orders reading (headline, then proof panel); reveals pace long scrolls;
+   bar fills show quota size relative to each other. Every animation runs once, none loop. */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+body{transition:background-color .3s,color .3s}
+header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-color .3s,border-color .3s,color .3s}
+
+/* hero intro, gated on .js so no-JS users see everything */
+.js .intro{opacity:0;transform:translateY(14px);animation:intro .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 90ms + 60ms)}
+.js h1 .ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
+.js h1 .ln>span{display:block;transform:translateY(105%);animation:rise .8s var(--ease) forwards;animation-delay:calc(var(--d,0) * 90ms)}
+@keyframes intro{to{opacity:1;transform:none}}
+@keyframes rise{to{transform:none}}
+
+/* panel rows arrive after the panel itself */
+.js .panel .row{opacity:0;transform:translateX(8px);animation:intro .5s var(--ease) forwards;animation-delay:calc(var(--i,0) * 60ms + 520ms)}
+
+/* scroll reveal */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.js .rv.in{opacity:1;transform:none}
+.js .status.rv{transition-delay:.6s}
+
+/* bars fill from zero */
+.js .quota-bar i{transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease) .25s}
+.js .plan.in .quota-bar i{transform:scaleX(1)}
+.day-bar i{transition:width 1s var(--ease)}
+
+/* stat values: fade in when data arrives */
+.stat-value.pop{animation:intro .45s var(--ease)}
+.skel{animation:shimmer 1.2s ease-in-out 3 alternate}
+@keyframes shimmer{to{opacity:.45}}
+
+/* plan + feature hover: background tint and title color, no shadow */
+.plan{transition:background-color .2s}
+.plan:hover{background:var(--sunken)}
+.feat li{transition:background-color .2s}
+.feat h3{transition:color .2s}
+.feat li:hover h3{color:var(--accent-text)}
+
+/* view switch + mobile menu */
+.page-view.active{animation:viewin .4s var(--ease)}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}}
+.sheet.open{animation:sheet .22s var(--ease)}
+@keyframes sheet{from{opacity:0;transform:translateY(-6px)}}
+.faq-a>div{transition:opacity .25s}
+.faq-item:not(.open) .faq-a>div{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  .js .intro,.js .panel .row,.js .rv{opacity:1;transform:none}
+  .js h1 .ln>span{transform:none}
+  .js .quota-bar i{transform:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header>
+  <div class="container">
+    <nav class="navbar" aria-label="Main">
+      <a class="logo" href="#home" aria-label="NeyhraAPI home"><span class="logo-mark" aria-hidden="true">N</span><span>Neyhra<b>API</b></span></a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#terms">Terms</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark theme">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+        </button>
+        <a class="btn btn-text" href="/login">Sign in</a>
+        <a class="btn btn-primary" href="/docs">Open the docs</a>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+  <div class="sheet" id="sheet">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#terms">Terms of Service</a>
+    <a href="#privacy">Privacy Policy</a>
+    <a href="/login">Sign in</a>
+    <a href="/docs">Open the docs</a>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+<div class="page-view active" id="view-home">
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <h1><span class="ln" style="--d:0"><span>One gateway for</span></span><span class="ln" style="--d:1"><span><em>every integration.</em></span></span></h1>
+          <p class="hero-desc intro" style="--d:3">REST endpoints with JSON responses for bots, web apps, and automation. Sign in with Google, create an API key, and start sending requests. The free plan includes 500 requests a day.</p>
+          <div class="hero-actions intro" style="--d:4">
+            <a class="btn btn-primary btn-lg" href="/docs">Start with the docs</a>
+            <a class="btn btn-line btn-lg" href="#pricing">Compare plans</a>
+          </div>
+          <p class="hero-note intro" style="--d:5">The docs ask you to sign in with Google first.</p>
+        </div>
+
+        <aside class="panel intro" style="--d:3" aria-label="Daily quota clock">
+          <div class="panel-head"><span>Daily quota</span><span>UTC <b id="clock">--:--:--</b></span></div>
+          <div class="clock">
+            <div class="clock-label">Every plan resets in</div>
+            <div class="clock-value" id="reset" aria-live="off">--:--:--</div>
+            <div class="day">
+              <div class="day-bar" role="img" id="dayBar" aria-label="Share of the UTC day elapsed"><i></i></div>
+              <div class="day-ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            </div>
+          </div>
+          <div class="rows">
+            <div class="row"><span>Free</span><span>500 / day</span></div>
+            <div class="row"><span>Premium</span><span>10,000 / day</span></div>
+            <div class="row"><span>VIP</span><span>Unlimited</span></div>
+          </div>
+          <div class="rows">
+            <div class="row"><span><span class="code c200">200</span>Within quota</span><small>JSON response</small></div>
+            <div class="row"><span><span class="code c429">429</span>Limit reached</span><small>until 00:00 GMT</small></div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="status" aria-labelledby="status-title">
+        <div class="status-head"><strong id="status-title">Live status</strong><span id="statusTime"></span></div>
+        <div class="status-grid">
+          <div class="stat"><div class="stat-label">Uptime, last 30 days</div><div class="stat-value" data-stat="uptime"></div></div>
+          <div class="stat"><div class="stat-label">Registered users</div><div class="stat-value" data-stat="users"></div></div>
+          <div class="stat"><div class="stat-label">Requests served</div><div class="stat-value" data-stat="requests"></div></div>
+          <div class="stat"><div class="stat-label">Endpoints</div><div class="stat-value" data-stat="endpoints"></div></div>
+        </div>
+        <div class="status-msg" id="statusMsg" role="status" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="container">
+      <div class="feat-head">
+        <div>
+          <div class="label"><b>01</b>How it works</div>
+          <h2>From Google sign-in to your first request.</h2>
+        </div>
+        <p class="sec-sub">Everything below is how the service runs today. The exact endpoints and parameters live in the docs.</p>
+      </div>
+      <ul class="feat">
+        <li><div class="feat-n">01</div><h3>Sign in with Google</h3><p>No separate password. Google sign-in only shares your name, email, and profile picture.</p></li>
+        <li><div class="feat-n">02</div><h3>Create an API key</h3><p>Generate keys from your dashboard and revoke one the moment it leaks. Custom keys come with Premium and VIP.</p></li>
+        <li><div class="feat-n">03</div><h3>Call REST, get JSON</h3><p>Plain HTTP endpoints you can call from a bot, a web app, or an automation workflow.</p></li>
+        <li><div class="feat-n">04</div><h3>Quotas reset at 00:00 GMT</h3><p>Over the limit you get <code>429 Too Many Requests</code> until the reset, or until you upgrade.</p></li>
+        <li><div class="feat-n">05</div><h3>Pay for the days you need</h3><p>Paid plans run for 1 day, 10 days, or a month. Pay from your balance, QRIS, or bank transfer.</p></li>
+        <li><div class="feat-n">06</div><h3>Request bodies are not stored</h3><p>We log status codes and request counts, never the content you send or receive. See the <a href="#privacy">Privacy Policy</a>.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="pricing">
+    <div class="container">
+      <div class="price-head">
+        <div>
+          <div class="label"><b>02</b>Pricing</div>
+          <h2>Three plans, priced in Rupiah.</h2>
+        </div>
+        <p class="sec-sub" style="margin-top:0">Pick by daily requests. Every plan reaches the same basic endpoints.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3 class="plan-name">Free</h3>
+          <p class="plan-desc">For trying the API and small side projects.</p>
+          <div class="plan-price"><span class="cur">Rp</span><span class="val">0</span><span class="per">/month</span></div>
+          <div class="quota"><div class="quota-bar" style="--w:5%"><i></i></div><div class="quota-cap"><span>500 / day</span></div></div>
+          <ul>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>500 requests per day</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Basic endpoints</li>
+            <li class="no"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h8"/></svg><span><span class="sr-only">Not included: </span>Custom API key</span></li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Community support</li>
+          </ul>
+          <a class="btn btn-line" href="/docs">Start free</a>
+        </article>
+        <article class="plan">
+          <h3 class="plan-name">Premium</h3>
+          <p class="plan-desc">For bots and apps with steady daily traffic.</p>
+          <div class="plan-price"><span class="cur">Rp</span><span class="val">10.000</span><span class="per">/month</span></div>
+          <div class="quota"><div class="quota-bar" style="--w:50%"><i></i></div><div class="quota-cap"><span>10,000 / day</span></div></div>
+          <ul>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>10,000 requests per day</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Basic endpoints</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Custom API key</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Priority support</li>
+          </ul>
+          <a class="btn btn-primary" href="/profile">Upgrade to Premium</a>
+        </article>
+        <article class="plan">
+          <h3 class="plan-name">VIP</h3>
+          <p class="plan-desc">For high-volume projects that cannot hit a cap.</p>
+          <div class="plan-price"><span class="cur">Rp</span><span class="val">20.000</span><span class="per">/month</span></div>
+          <div class="quota"><div class="quota-bar" style="--w:100%"><i></i></div><div class="quota-cap"><span>Unlimited</span></div></div>
+          <ul>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Unlimited requests</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Basic endpoints</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Custom API key</li>
+            <li><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>Priority support</li>
+          </ul>
+          <a class="btn btn-line" href="/profile">Upgrade to VIP</a>
+        </article>
+      </div>
+      <div class="price-notes">
+        <p><strong>Shorter durations.</strong> Paid plans are also sold for 1 day or 10 days. The price for each duration is shown at checkout.</p>
+        <p><strong>Manual payment.</strong> QRIS and bank transfer are confirmed through <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">Telegram</a> or <a href="https://wa.me/6285760175216" target="_blank" rel="noopener">WhatsApp</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="container faq-grid">
+      <div class="faq-aside">
+        <div class="label"><b>03</b>FAQ</div>
+        <h2>Plans and payments.</h2>
+        <p>Still stuck? Message us on <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">Telegram</a>.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I switch between plans at any time?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes. Head to your Profile page to upgrade or downgrade whenever you like. Your new plan starts as soon as the payment is confirmed.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>How do I pay?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Pay with your account balance, or message <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a> for manual QRIS or bank transfer.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I pay for a few days instead of a full month?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes. Plans are not locked to a month. Choose 1 day, 10 days, or a full month and pay only for the time you need.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What happens if I hit my daily request limit?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>You get a 429 status code (Too Many Requests) until your quota resets at 00:00 GMT. If you need more room right away, upgrade to a higher plan.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I get a refund if I cancel?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Unused balance stays in your account and can be used at any time. For full details, read the <a href="#terms">Terms of Service</a>.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What data does NeyhraAPI keep?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Your Google profile basics, API key records, request counts, technical logs, and billing records. Not the content of your API calls. The <a href="#privacy">Privacy Policy</a> lists everything.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I use NeyhraAPI for commercial projects?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes, as long as your usage stays within your plan's limits and follows the <a href="#terms">Terms of Service</a>.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Is data from third-party sites guaranteed?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>No. That data belongs to its owners, and you are responsible for using it in line with their terms. See <a href="#terms-11">Section 11 of the Terms</a>.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page-view" id="view-terms">
+  <div class="container">
+    <div class="legal-top">
+      <nav class="switch" aria-label="Legal documents"><a href="#terms" aria-current="page">Terms of Service</a><a href="#privacy">Privacy Policy</a></nav>
+      <h1>Terms of Service</h1>
+      <p class="legal-updated">Last updated: December 8, 2026</p>
+    </div>
+    <div class="legal">
+      <nav class="toc" aria-label="Terms contents"><div class="toc-title">Contents</div><ol></ol></nav>
+      <div>
+<p class="legal-intro">
+            These Terms of Service ("Terms") govern your use of NeyhraAPI, including the website at
+            <a href="https://api.neyhraplayground.my.id" target="_blank" rel="noopener">https://api.neyhraplayground.my.id</a>
+            and the API endpoints it provides. By creating an account, signing in, or sending requests
+            to the API, you agree to these Terms. If you don't agree, please don't use the service.
+          </p>
+
+          <div class="legal-body">
+            <div class="legal-section">
+              <h2><span class="num">01</span> About NeyhraAPI</h2>
+              <p>NeyhraAPI provides HTTP API endpoints that developers can call from web applications, mobile apps, bots, and automation workflows. We offer free and paid plans with different daily request limits and features.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">02</span> Accounts and Sign-In</h2>
+              <p>You sign in with your Google account, and you need that sign-in to generate an API key. You are responsible for keeping your Google account and your API keys secure. Anyone who has your API key can make requests on your behalf and count against your quota, so treat keys like passwords. If you think a key has been exposed, revoke it from your dashboard right away and tell us at the contact details below.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">03</span> Plans and Limits</h2>
+              <p>We currently offer three plans:</p>
+              <ul>
+                <li><strong>Free:</strong> 500 requests per day, access to basic endpoints, community support. Custom API keys are not available on this plan.</li>
+                <li><strong>Premium (Rp10,000/month):</strong> 10,000 requests per day, access to basic endpoints, custom API keys, priority support.</li>
+                <li><strong>VIP (Rp20,000/month):</strong> unlimited requests, access to basic endpoints, custom API keys, priority support.</li>
+              </ul>
+              <p>Daily request limits reset automatically at 00:00 GMT. Once you reach your limit, requests return a 429 (Too Many Requests) response until the reset, or until you upgrade to a higher plan. Prices are shown in Indonesian Rupiah and may change over time. The price you see at the time of purchase is the price you pay.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">04</span> Flexible Durations</h2>
+              <p>Paid plans are not limited to monthly billing. Depending on the option you choose, you can purchase access for a shorter period such as 1 day or 10 days, or for a full month. The price for each duration is shown at checkout before you pay. Your plan starts once payment is confirmed and stays active for the period you purchased.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">05</span> Upgrades and Downgrades</h2>
+              <p>You can change your plan at any time from your Profile page. Upgrades and downgrades take effect once the related payment is confirmed. Any remaining time on a plan is handled as described in the Refunds section below.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">06</span> Payments</h2>
+              <p>You can pay in the following ways:</p>
+              <ul>
+                <li>From your NeyhraAPI account balance.</li>
+                <li>By QRIS or bank transfer, arranged through our Telegram (<a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a>) or WhatsApp contact.</li>
+              </ul>
+              <p>Manual payments are confirmed by our team before the plan is activated. You agree to provide accurate payment information and to pay the full amount shown at checkout. We may hold or reverse a payment if we find it was made in error or through fraud.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">07</span> Refunds and Unused Balance</h2>
+              <p>Unused balance stays in your account and can be used at any time. Balance is not converted to cash. Payments for plan access are for digital services that are activated as soon as payment is confirmed, so they are generally non-refundable once the plan has started. If you believe you were charged in error, contact us and we will review the case.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">08</span> Acceptable Use</h2>
+              <p>You agree not to use NeyhraAPI to:</p>
+              <ul>
+                <li>break any applicable law or regulation;</li>
+                <li>send spam, phishing, fraudulent, or abusive content;</li>
+                <li>attack, overload, scan, or attempt to bypass the security or rate limits of our infrastructure;</li>
+                <li>resell or share your API key with others in a way that circumvents your plan's limits;</li>
+                <li>distribute malware or other harmful code;</li>
+                <li>use our service to infringe on the rights of others, including intellectual property and privacy rights.</li>
+              </ul>
+              <p>If we detect misuse, we may throttle, suspend, or terminate your access without prior notice, depending on the severity of the issue.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">09</span> Availability and Changes</h2>
+              <p>We work to keep NeyhraAPI reliable, but we do not guarantee uninterrupted availability. The service may be paused for maintenance, upgrades, or emergency fixes, and we will try to announce planned downtime in advance. We may also change endpoints, limits, or features over time. If a change materially reduces what you paid for, we will tell you and handle it fairly.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">10</span> Third-Party Services</h2>
+              <p>NeyhraAPI relies on third-party services, including Google for sign-in, and Telegram and WhatsApp for payment and support communication. Your use of those services is governed by their own terms and policies.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">11</span> Third-Party Data and Scraping</h2>
+              <p>Some NeyhraAPI endpoints may retrieve data from third-party websites on your behalf. When you use them, you agree to the following:</p>
+              <ul>
+                <li><strong>Ownership:</strong> data retrieved from third-party sites belongs to its respective owners. Using our service does not give you any rights to that data.</li>
+                <li><strong>Your responsibility:</strong> you are responsible for making sure your use of that data does not violate the source site's terms of service, its robots.txt rules, or any copyright or other applicable law.</li>
+                <li><strong>Claims:</strong> you agree to hold NeyhraAPI harmless from any third-party claim that arises from your use of data obtained through our scraping endpoints.</li>
+                <li><strong>No guarantees:</strong> we do not guarantee the accuracy, legality, or availability of third-party data. It may be incomplete, outdated, or change without notice.</li>
+                <li><strong>Removal:</strong> we may disable a scraping endpoint if we receive a valid complaint from the content owner.</li>
+              </ul>
+              <p>If you own content that is being retrieved through NeyhraAPI and want to raise a concern, please use the contact details in Section 17.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">12</span> Intellectual Property</h2>
+              <p>NeyhraAPI, including its name, website, and software, belongs to us or our licensors. These Terms do not give you ownership of our service. You keep the rights to the data you send through the API, and you grant us only the permissions needed to process your requests and operate the service.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">13</span> Disclaimers and Limitation of Liability</h2>
+              <p>NeyhraAPI is provided "as is" and "as available," without warranties of any kind, to the fullest extent permitted by law. To the maximum extent allowed by law, we are not liable for indirect, incidental, or consequential damages, loss of data, or lost profits arising from your use of the service. Our total liability for any claim is limited to the amount you paid us in the three months before the claim arose. Third-party data is also covered by Section 11.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">14</span> Termination</h2>
+              <p>You can stop using NeyhraAPI at any time by revoking your API keys and, if you wish, deleting your account. We may suspend or terminate your access if you violate these Terms. When an account is terminated, any unused balance will be handled in line with Section 7, unless the termination was due to a violation of these Terms.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">15</span> Changes to These Terms</h2>
+              <p>We may update these Terms from time to time. When we make material changes, we will update the "Last updated" date and, where appropriate, notify you by email or through our Telegram or WhatsApp channels. Continuing to use NeyhraAPI after an update means you accept the revised Terms.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">16</span> Governing Law</h2>
+              <p>These Terms are governed by the laws of the Republic of Indonesia. Any dispute will be handled through good-faith discussion first, and if that fails, through the competent courts in Indonesia.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">17</span> Contact Us</h2>
+              <p>For questions about these Terms, you can reach us at:</p>
+            </div>
+          </div>
+
+          <div class="legal-contact">
+            <h3>Contact</h3>
+            <p>
+              Email: <a href="mailto:support@neyhraplayground.my.id">support@neyhraplayground.my.id</a><br>
+              Telegram: <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a><br>
+              WhatsApp: <a href="https://wa.me/6285760175216" target="_blank" rel="noopener">wa.me/6285760175216</a>
+            </p>
+          </div>
+        <a class="btn btn-line legal-back" href="#home">Back to home</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-view" id="view-privacy">
+  <div class="container">
+    <div class="legal-top">
+      <nav class="switch" aria-label="Legal documents"><a href="#terms">Terms of Service</a><a href="#privacy" aria-current="page">Privacy Policy</a></nav>
+      <h1>Privacy Policy</h1>
+      <p class="legal-updated">Last updated: December 8, 2026</p>
+    </div>
+    <div class="legal">
+      <nav class="toc" aria-label="Privacy contents"><div class="toc-title">Contents</div><ol></ol></nav>
+      <div>
+<p class="legal-intro">
+            This policy explains what information NeyhraAPI collects when you sign in, create an API key,
+            and send requests through
+            <a href="https://api.neyhraplayground.my.id" target="_blank" rel="noopener">https://api.neyhraplayground.my.id</a>.
+            We aim to collect only what we need to run the service, keep it secure, and enforce fair use.
+            We don't read or keep the content of your API calls.
+          </p>
+
+          <div class="legal-body">
+            <div class="legal-section">
+              <h2><span class="num">01</span> Who We Are</h2>
+              <p>NeyhraAPI is an API platform for bots, web applications, and automation workflows. The service is operated from <a href="https://api.neyhraplayground.my.id" target="_blank" rel="noopener">https://api.neyhraplayground.my.id</a>. References to "we," "us," or "NeyhraAPI" mean the team running that service, and references to "you" mean the person or organization using it.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">02</span> Signing In With Google</h2>
+              <p>You can sign in with your Google account, which uses Google's OAuth 2.0 sign-in flow. We request only three permissions:</p>
+              <ul>
+                <li><strong>Profile:</strong> your name and profile picture, shown in your dashboard.</li>
+                <li><strong>Email:</strong> the email address on your Google account, used to identify your account and contact you about it.</li>
+                <li><strong>OpenID:</strong> a standard identifier that confirms you are the owner of the account you signed in with.</li>
+              </ul>
+              <p>We never ask for or receive your Google password. We do not request access to Gmail, Google Drive, Google Contacts, Calendar, or any other Google service. If Google's consent screen ever asks for more than this, you should decline and let us know.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">03</span> Information We Collect</h2>
+              <ul>
+                <li><strong>Account information:</strong> your name, email address, and profile picture from Google, plus the account ID we assign to you.</li>
+                <li><strong>API key information:</strong> the API keys you create, when they were created, and whether they are active. We store keys in hashed or otherwise protected form wherever our systems allow.</li>
+                <li><strong>Usage information:</strong> your IP address and the number of requests made with each key, per day and per month. We use this to enforce plan limits, detect abuse, and understand overall load.</li>
+                <li><strong>Technical logs:</strong> timestamps, response status codes, and error messages. These help us find and fix problems and investigate security incidents.</li>
+                <li><strong>Billing records:</strong> your account balance, plan history, invoice or order codes, amounts, and payment status.</li>
+              </ul>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">04</span> Information We Do Not Collect</h2>
+              <p>We do not record the body or content of your API requests or responses. The data you send to or receive from our endpoints is processed only to fulfill the call and is not stored, logged, or reviewed. We also do not store card numbers, bank account numbers, banking PINs, or passwords.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">05</span> How We Use Your Information</h2>
+              <p>We use the information described above to:</p>
+              <ul>
+                <li>sign you in and link your account to your API keys;</li>
+                <li>route requests, apply your plan's limits, and provide the endpoints you are authorized to use;</li>
+                <li>process payments, activate or change plans, and keep billing records accurate;</li>
+                <li>detect, prevent, and respond to abuse, fraud, spam, and attacks;</li>
+                <li>diagnose errors and keep the service reliable;</li>
+                <li>send you account notices, security alerts, plan changes, and scheduled maintenance announcements.</li>
+              </ul>
+              <p>We do not use your information for purposes outside the list above without asking for your consent first.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">06</span> Payments</h2>
+              <p>You can pay using your NeyhraAPI account balance, by QRIS, or by bank transfer. Manual payments such as QRIS and bank transfer are confirmed through our Telegram (<a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a>) or WhatsApp contact, so any proof of payment you send is exchanged in those chats. Telegram and WhatsApp handle that information under their own privacy policies. We store only the order details needed to activate your plan, such as the order code, amount, and status.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">07</span> Sharing and Third Parties</h2>
+              <p>We do not sell, rent, trade, or otherwise monetize your personal information or any Google user data. We do not show targeted third-party advertising, and we do not share your information with advertising networks or data brokers.</p>
+              <p>We share information only in these limited cases:</p>
+              <ul>
+                <li><strong>Service providers:</strong> hosting, database, and infrastructure providers that help us run the service. They may process your information only to provide those services and must protect it.</li>
+                <li><strong>Payment and messaging channels:</strong> Telegram and WhatsApp, only to the extent you contact us through them for payment or support.</li>
+                <li><strong>Legal reasons:</strong> when we are required to do so by law, by a court order, or to protect the safety of our users and systems.</li>
+              </ul>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">08</span> Google API Services Limited Use</h2>
+              <p>NeyhraAPI's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including its Limited Use requirements. Specifically:</p>
+              <ul>
+                <li>Google user data is used only to sign you in and to identify your account within NeyhraAPI.</li>
+                <li>Google user data is not used to serve advertising, including retargeting or ad analytics.</li>
+                <li>Google user data is not used to train or improve generalized AI or machine learning models.</li>
+                <li>Google user data is not transferred to third parties, except as needed to operate the service, comply with the law, or with your consent.</li>
+                <li>Our staff do not read your Google account data unless you give explicit permission for a specific troubleshooting task, it is necessary for an urgent security investigation, or it is required by law.</li>
+              </ul>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">09</span> Data Security</h2>
+              <p>All communication between your client and NeyhraAPI is encrypted using HTTPS (TLS). Access to our internal systems is limited to staff who need it to operate the service, and that access is protected with authentication. We review our security practices regularly, but no system is completely secure, so we cannot guarantee absolute security. If we become aware of a breach affecting your information, we will notify you as required by applicable law.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">10</span> Data Retention</h2>
+              <p>We keep account and billing information for as long as your account is active and for a reasonable period afterward to meet legal and accounting obligations. Usage counters are kept for the period needed to enforce plan limits and investigate abuse. Technical logs are kept for a limited time and then deleted or aggregated.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">11</span> Your Rights and Choices</h2>
+              <p>You can:</p>
+              <ul>
+                <li>Access and update your account information through your dashboard.</li>
+                <li>Revoke API keys at any time from your dashboard, which stops them from working immediately.</li>
+                <li>Revoke Google access at any time through your Google account at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+                <li>Request deletion of your account and related data by contacting us. We will verify the request and process it within 7 business days. Once deleted, data cannot be recovered, and we may keep only what we must retain by law, such as billing records.</li>
+              </ul>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">12</span> Cookies</h2>
+              <p>We use only essential cookies to keep you signed in and to protect your session. We do not use third-party advertising or tracking cookies.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">13</span> Children's Privacy</h2>
+              <p>NeyhraAPI is not directed at children under 13, and we do not knowingly collect personal information from them. If you believe a child has provided us with personal information, contact us and we will delete it.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">14</span> International Processing</h2>
+              <p>Our infrastructure providers may process data in countries other than your own. Where that happens, we require those providers to protect your information in line with this policy.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">15</span> Changes to This Policy</h2>
+              <p>We may update this policy from time to time, for example when our service or Google's policies change. When we make material changes, we will update the "Last updated" date at the top of this page and, where appropriate, notify you through your account email or our Telegram or WhatsApp channels.</p>
+            </div>
+
+            <div class="legal-section">
+              <h2><span class="num">16</span> Contact Us</h2>
+              <p>For questions, requests, or privacy concerns, you can reach us through any of these channels:</p>
+            </div>
+          </div>
+
+          <div class="legal-contact">
+            <h3>Contact</h3>
+            <p>
+              Email: <a href="mailto:support@neyhraplayground.my.id">support@neyhraplayground.my.id</a><br>
+              Telegram: <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a><br>
+              WhatsApp: <a href="https://wa.me/6285760175216" target="_blank" rel="noopener">wa.me/6285760175216</a>
+            </p>
+          </div>
+        <a class="btn btn-line legal-back" href="#home">Back to home</a>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="container foot">
+    <span>&copy; 2026 NeyhraAPI. Operated from api.neyhraplayground.my.id</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/docs">Docs</a>
+      <a href="#terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="mailto:support@neyhraplayground.my.id">Email</a>
+      <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">Telegram</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+
+/* theme: explicit choice wins, otherwise follow the OS */
+const themeBtn=$('#theme');
+function applyTheme(t){root.dataset.theme=t;themeBtn.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme')}
+let saved=null;try{saved=localStorage.getItem('neyhra-theme')}catch(e){}
+applyTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+themeBtn.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('neyhra-theme',t)}catch(e){}};
+
+/* mobile menu */
+const menuBtn=$('#menuBtn'),sheet=$('#sheet');
+function setMenu(open,returnFocus){sheet.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open);menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');if(open)$('a',sheet).focus();else if(returnFocus)menuBtn.focus()}
+menuBtn.onclick=()=>setMenu(!sheet.classList.contains('open'));
+sheet.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))setMenu(false,true)});
+matchMedia('(min-width: 900px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
+
+/* UTC clock + quota reset countdown (quotas reset at 00:00 GMT) */
+const p2=n=>String(n).padStart(2,'0');
+const dayFill=$('#dayBar i');
+function tick(){
+  const d=new Date(),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds(),left=86400-s;
+  $('#clock').textContent=p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+':'+p2(d.getUTCSeconds());
+  $('#reset').textContent=p2(Math.floor(left/3600)%24)+':'+p2(Math.floor(left/60)%60)+':'+p2(left%60);
+  dayFill.style.setProperty('--p',(s/864).toFixed(2)+'%');
+}
+/* first paint shows an empty bar, then it fills to the current time of day */
+tick();const realP=dayFill.style.getPropertyValue('--p');dayFill.style.setProperty('--p','0%');
+setTimeout(()=>dayFill.style.setProperty('--p',realP),700);
+setTimeout(()=>{tick();setInterval(tick,1000)},1000);
+
+/* live status from /api/stats: {users, requests, endpoints}. uptime is optional; a tile with no number shows --. */
+const STATS_URL='/api/stats';
+const statEls=$$('[data-stat]'),statusMsg=$('#statusMsg');
+const fmt={
+  uptime:v=>v.toFixed(2)+'%',
+  users:v=>Math.round(v).toLocaleString('en-US'),
+  requests:v=>new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(v),
+  endpoints:v=>String(Math.round(v))
+};
+function statusState(state,data){
+  statusMsg.className='status-msg';statusMsg.hidden=true;statusMsg.innerHTML='';
+  statEls.forEach(el=>{
+    const k=el.dataset.stat;el.classList.remove('none');
+    if(state==='loading')el.innerHTML='<span class="skel" aria-hidden="true"></span><span class="sr-only">Loading</span>';
+    else if(state==='ready'&&data&&typeof data[k]==='number'){el.textContent=fmt[k](data[k]);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    else{el.textContent='--';el.classList.add('none')}
+  });
+  if(state==='empty'){statusMsg.hidden=false;statusMsg.textContent='Live figures are not connected yet. They will appear here once the status feed goes live.'}
+  if(state==='error'){statusMsg.hidden=false;statusMsg.classList.add('err');statusMsg.innerHTML='<span>Could not load live status. The API itself may still be up.</span><button type="button">Try again</button>';$('button',statusMsg).onclick=loadStats}
+  if(state==='ready')$('#statusTime').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+async function loadStats(){
+  if(!STATS_URL){statusState('empty');return}
+  statusState('loading');
+  try{const r=await fetch(STATS_URL,{cache:'no-store'});if(!r.ok)throw new Error(r.status);statusState('ready',await r.json())}
+  catch(e){statusState('error')}
+}
+loadStats();
+if(STATS_URL)setInterval(loadStats,30000);
+
+/* legal table of contents, built from the section headings */
+$$('.legal').forEach(L=>{
+  const view=L.closest('.page-view').id.replace('view-','');
+  const ol=$('.toc ol',L);
+  $$('.legal-section h2',L).forEach((h,i)=>{
+    h.id=view+'-'+(i+1);
+    const num=$('.num',h).textContent,title=h.lastChild.textContent.trim();
+    const li=document.createElement('li');
+    li.innerHTML='<a href="#'+h.id+'"><span>'+num+'</span>'+title+'</a>';
+    ol.appendChild(li);
+  });
+});
+
+/* hash router: #home/#features/#pricing/#faq live on home, #terms/#privacy are their own views,
+   #terms-3 style anchors jump inside a legal view */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1))||'home';
+  if(h==='main-content'){document.getElementById(h).focus({preventScroll:true});return}
+  let view='home',target=null;
+  if(h==='terms'||h==='privacy'){view=h}
+  else if(/^(terms|privacy)-\d+$/.test(h)){view=h.split('-')[0];target=h}
+  else if(['features','pricing','faq'].includes(h)){target=h}
+  const changed=!$('#view-'+view).classList.contains('active');
+  $$('.page-view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+  $$('.nav-links a').forEach(a=>{const on=a.getAttribute('href')==='#'+view&&view!=='home';on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView());
+  else if(changed||h==='home'||h==='terms'||h==='privacy')scrollTo(0,0);
+  spy();
+}
+addEventListener('hashchange',route);
+
+/* faq accordion: one open at a time */
+$$('.faq-item').forEach(it=>{
+  const b=$('.faq-q',it);
+  b.onclick=()=>{
+    const open=it.classList.contains('open');
+    $$('.faq-item.open').forEach(o=>{o.classList.remove('open');$('.faq-q',o).setAttribute('aria-expanded','false')});
+    if(!open){it.classList.add('open');b.setAttribute('aria-expanded','true')}
+  };
+});
+
+/* scrollspy for home nav and legal toc */
+let raf=0;
+function spy(){
+  raf=0;
+  const v=$('.page-view.active');
+  if(v.id==='view-home'){
+    let cur=null;['features','pricing','faq'].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<innerHeight*.4)cur=id});
+    $$('.nav-links a').forEach(a=>{const id=a.getAttribute('href').slice(1);if(['features','pricing','faq'].includes(id))id===cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+  }else{
+    let cur=null;$$('.legal-section h2',v).forEach(x=>{if(x.getBoundingClientRect().top<140)cur=x.id});
+    $$('.toc a',v).forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+  }
+}
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(spy)},{passive:true});
+/* scroll reveal: tag blocks, stagger siblings, reveal once */
+const rvGroups=[['.feat-head>*'],['.feat li'],['.price-head>*'],['.plan'],['.price-notes p'],['.faq-aside'],['.faq-item'],['.status']];
+rvGroups.forEach(([sel])=>$$(sel).forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--i',Math.min(i,5))}));
+$$('.panel .row').forEach((el,i)=>el.style.setProperty('--i',i));
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'}):null;
+$$('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+/* anchor jumps skip the wait: anything above the viewport is shown at once */
+addEventListener('hashchange',()=>requestAnimationFrame(()=>$$('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in')})));
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs · NeyhraAPI</title>
+<meta name="description" content="NeyhraAPI documentation: live status, your API key, and every endpoint by category with a built-in tester.">
+<meta name="theme-color" content="#5b3fc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3fc4'/%3E%3Ctext x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f8;--surface:#fff;--sunken:#efeef3;--ink:#17151f;--mid:#5b5966;--faint:#6a6875;--line:#e3e2e9;--line-2:#cfcdd8;--accent:#5b3fc4;--accent-hover:#4c33a8;--accent-ink:#fff;--accent-soft:#efebfb;--accent-text:#4a31a8;--ok:#1f7a4d;--warn:#a1361f;--amber:#8a5a00;--r-sm:6px;--r-lg:14px;--pad:clamp(16px,4vw,32px);--sans:'Instrument Sans','Helvetica Neue',Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+:root[data-theme=dark]{--bg:#111015;--surface:#18171e;--sunken:#1e1d25;--ink:#ecebf1;--mid:#a6a4b1;--faint:#8a8896;--line:#2a2833;--line-2:#3a3845;--accent:#9d89f6;--accent-hover:#b1a1f8;--accent-ink:#15102b;--accent-soft:#241e40;--accent-text:#b7a9f9;--ok:#5fcf98;--warn:#f08c74;--amber:#e3b04b;color-scheme:dark}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;background:var(--bg);scroll-padding-top:80px}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--mono)}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1280px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 14px var(--sans)}
+.logo b{font-weight:600;color:var(--mid)}
+.sp{margin-left:auto}
+.btn,.ibtn{border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14px;font-weight:500;transition:border-color .15s}
+.btn{padding:0 14px}.ibtn{width:36px;flex:none}
+.btn:hover,.ibtn:hover{border-color:var(--ink)}
+.btn:active,.ibtn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.ibtn svg{width:16px;height:16px}
+.menu{display:none}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:calc(100vh - 61px)}
+.side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow:auto;padding:20px 14px 28px var(--pad);border-right:1px solid var(--line)}
+.side h4{font-size:12px;font-weight:600;color:var(--faint);margin:18px 10px 6px}
+.sl,.sh{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:7px 10px;font-size:14px;color:var(--mid);text-decoration:none}
+.sl:hover,.sh:hover{background:var(--sunken);color:var(--ink)}
+.sh{font-weight:500}
+.sh em{margin-left:auto;font:normal 12px var(--mono);color:var(--faint)}
+.sh[aria-current=true],.sl[aria-current=true]{color:var(--accent-text);background:var(--accent-soft)}
+.sub-l{list-style:none;margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid var(--line)}
+.sub-l .sl{font:13px var(--mono);padding:5px 8px}
+.mt{font:500 10px var(--mono);color:var(--accent-text);flex:none}
+.content{padding:clamp(24px,4vw,44px) var(--pad) 64px clamp(20px,4vw,44px);min-width:0}
+.sm{height:28px;padding:0 10px;font-size:13px}
+.bt{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.srch{width:100%;height:36px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);padding:0 12px;font:14px var(--sans);margin-bottom:10px}
+.srch:focus{border-color:var(--accent)}
+.steps{margin:0;padding:16px 16px 6px 38px}.steps li{margin-bottom:10px;color:var(--mid)}.steps b{color:var(--ink);font-weight:600}
+code{font:13px var(--mono);background:var(--sunken);padding:1px 6px;border-radius:4px}
+.empty{padding:20px;text-align:center;color:var(--mid)}
+.view>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes ping{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes flash{from{background:color-mix(in srgb,var(--accent) 30%,transparent)}}
+body{transition:background-color .3s,color .3s}
+.box,.ep,.sl,.sh,.srch,.chip,.ep-q,.btn,.ibtn{transition:background-color .2s,border-color .2s,color .2s}
+.boot #sl>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+.dot{position:relative}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ping 2.2s ease-out infinite}
+.ep.open .ep-b{animation:drop .28s cubic-bezier(.2,.7,.2,1)}
+.out>*{animation:drop .35s both}.out>:nth-child(n+3){animation-delay:.08s}
+.badge{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.codes tr{transition:background-color .3s}
+.codes tr.hit{animation:flash 1.4s ease-out}
+.btn.busy::before{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.key.flash{animation:flash 1s ease-out}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em}
+.lead{margin-top:10px;color:var(--mid);max-width:560px}
+h2{font-size:clamp(20px,2.4vw,24px);font-weight:600;letter-spacing:-.03em;margin-top:clamp(28px,4vw,40px)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-top:18px}
+.box-h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mid)}
+.box-h strong{color:var(--ink);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.st{padding:14px 16px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.st:nth-child(3n){border-right:0}.st:nth-last-child(-n+3){border-bottom:0}
+.st small{display:block;font-size:13px;color:var(--mid)}
+.st b{display:block;font:500 22px/1.25 var(--mono);letter-spacing:-.03em;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
+.bar{height:5px;border-radius:3px;background:var(--sunken);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.keyrow{display:flex;gap:8px;padding:16px}
+.key{flex:1;min-width:0;height:36px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--sunken);padding:0 12px;font:13px var(--mono)}
+.ep{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);margin-top:12px;overflow:hidden}
+.ep-q{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;text-align:left}
+.ep-q:hover{background:var(--sunken)}
+.m{font:500 11px var(--mono);padding:3px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent-text);flex:none}
+.m.POST{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.p{font:500 14px var(--mono);word-break:break-all}
+.d{color:var(--mid);font-size:14px;margin-left:auto;text-align:right}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--mid);border-bottom:1.5px solid var(--mid);transform:rotate(45deg);transition:transform .2s;flex:none;margin:-3px 2px 0 4px}
+.ep.open .chev{transform:rotate(-135deg);margin-top:3px}
+.ep-b{display:none;padding:2px 16px 20px;border-top:1px solid var(--line)}
+.ep.open .ep-b{display:block}
+.f{margin-top:14px}
+.f label{display:flex;gap:8px;font-size:13px;font-weight:500;margin-bottom:5px}
+.f label span{color:var(--faint);font-weight:400}
+.f input,.f select{width:100%;height:38px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--bg);padding:0 12px;font:14px var(--mono)}
+.f input:focus,.f select:focus{border-color:var(--accent)}
+.f input[readonly]{background:var(--sunken);color:var(--mid)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.run{margin-top:16px}
+.out{display:none}.out.show{display:block}
+h3{font-size:13px;font-weight:600;color:var(--mid);margin:20px 0 8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);align-items:center}
+.tab{background:none;border:0;padding:8px 12px;font-size:14px;color:var(--mid);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);font-weight:500;border-color:var(--accent)}
+.cp{margin-left:auto;height:28px;padding:0 10px;font-size:13px}
+pre{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;font:13px/1.6 var(--mono);overflow:auto;max-height:320px;white-space:pre}
+.res-h{display:flex;gap:12px;align-items:center;font:13px var(--mono);margin-bottom:8px}
+.badge{font-weight:500;padding:2px 8px;border-radius:4px;border:1px solid currentColor}
+.c2,.ok{color:var(--ok)}.c4,.wn{color:var(--amber)}.c5,.er{color:var(--warn)}
+.hint{margin-top:8px;font-size:13px;color:var(--mid)}
+.codes{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.codes td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.codes tr:last-child td{border-bottom:0}
+.codes td:first-child{white-space:nowrap;width:1%}
+.codes tr.hit{background:var(--accent-soft)}
+.codes svg{width:15px;height:15px;vertical-align:-3px;margin-right:7px}
+.codes b{font:500 13px var(--mono)}
+.codes span{color:var(--mid)}
+.scroll{overflow-x:auto}
+@media (max-width:860px){
+  .menu{display:inline-flex}
+  .shell{display:block}
+  .side{display:none;position:fixed;inset:61px 0 0 0;z-index:40;height:auto;background:var(--bg);border:0;padding:12px var(--pad) 40px}
+  .side.open{display:block}
+  .content{padding-left:var(--pad)}
+  .d{display:none}
+  .btn,.ibtn{min-height:44px}.ibtn{width:44px}
+  .sl,.sh{min-height:44px}
+}
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}.st{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}.st:nth-child(2n){border-right:0!important}.st:nth-last-child(-n+2){border-bottom:0!important}.row2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}.dot.off{background:var(--warn)}.dot.off::after{display:none}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('neyhra-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+</head>
+<body>
+<header><div class="nav">
+  <button class="ibtn menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg></button>
+  <a class="logo" href="/#home" aria-label="NeyhraAPI home"><i aria-hidden="true">N</i><span>Neyhra<b>API</b> <b>docs</b></span></a>
+  <span class="sp"></span>
+  <a class="btn" href="/profile">Profile</a><a class="btn" href="/">Home</a><button class="btn" id="signout" type="button" hidden>Sign out</button>
+  <button class="ibtn" id="theme" type="button" aria-label="Switch theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+</div></header>
+
+<div class="shell">
+  <nav class="side boot" id="side" aria-label="Docs"><input class="srch" id="q" type="search" placeholder="Search endpoints (Ctrl K)" aria-label="Search endpoints" autocomplete="off"><div id="sl"></div></nav>
+  <main class="content" id="main" tabindex="-1"><p class="empty">Loading…</p></main>
+</div>
+
+<script>
+/* Live data: ME comes from /api/me, requests go to the real API on this same origin.
+   The `mock` field on each endpoint is only the example response shown in the Response fields table. */
+const BASE=location.origin,HDR='X-API-Key';
+const ME={key:'',plan:'Free',balance:0,total:500,left:0,email:'',name:''};
+const CATS=[
+  {name:'General',eps:[
+    {m:'GET',path:'/api/ping',desc:'Check that your key works.',params:[],mock:{status:200,message:'pong',time:'2026-12-08T02:41:07.000Z'}},
+    {m:'GET',path:'/api/echo',desc:'Return the text you send.',params:[{n:'query',req:1,ph:'hello world'}],mock:{status:200,result:{query:'hello world',length:11}}}
+  ]},
+  {name:'Tools',eps:[
+    {m:'GET',path:'/api/shorten',desc:'Shorten a URL.',params:[{n:'url',req:1,ph:'https://example.com/a/long/link'}],mock:{status:200,result:{short:BASE+'/s/x7Kd2',original:'https://example.com/a/long/link'}}},
+    {m:'GET',path:'/api/qr',desc:'Make a QR code from text.',params:[{n:'text',req:1,ph:'https://example.com'},{n:'size',req:0,t:'number',ph:'256'}],mock:{status:200,result:{format:'png',size:256,image:'data:image/png;base64,iVBORw0KGgo...'}}}
+  ]},
+  {name:'Links',eps:[
+    {m:'POST',path:'/api/links',desc:'Create a short link.',ok:201,params:[{n:'url',req:1,ph:'https://example.com/a/long/link'},{n:'alias',req:0,ph:'my-link'}],mock:{status:201,result:{id:'my-link',short:BASE+'/s/my-link',url:'https://example.com/a/long/link'}}},
+    {m:'GET',path:'/api/links/{id}',desc:'Get one link by its id.',params:[{n:'id',in:'path',req:1,ph:'my-link'}],mock:{status:200,result:{id:'my-link',short:BASE+'/s/my-link',url:'https://example.com/a/long/link',clicks:128}}}
+  ]},
+  {name:'YouTube',eps:[
+    {m:'GET',path:'/api/ytpost',desc:'Get the full-size images of a YouTube Community Post.',params:[{n:'url',req:1,ph:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC'},{n:'max_width',req:0,t:'number',ph:'0'}],mock:{status:200,result:{postId:'UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',postUrl:'https://www.youtube.com/post/UgkxJp81dF9CtGKfI1syjQ0osOPpLPfJWaoC',author:'Channel name',published:'2 days ago',likes:'1.2K',text:'Post text',images:['https://yt3.ggpht.com/xxxx=s0']}}}
+  ]},
+  {name:'Downloader',eps:[
+    {m:'GET',path:'/api/video-info',desc:'Get title and thumbnail of a video link. Coming soon.',soon:1,params:[{n:'url',req:1,ph:'https://example.com/watch?v=abc'}],mock:{status:200,result:{title:'Sample video title',duration:'03:42',thumbnail:'https://example.com/thumb.jpg'}}},
+    {m:'POST',path:'/api/convert',desc:'Convert a video link to audio or video. Coming soon.',soon:1,params:[{n:'url',req:1,ph:'https://example.com/watch?v=abc'},{n:'format',req:1,ph:'mp3'},{n:'bitrate',req:0,t:'number',ph:'128'}],mock:{status:200,result:{format:'mp3',bitrate:128,download:'https://api.neyhraplayground.my.id/files/c_91ab.mp3'}}}
+  ]}
+];
+/* GET sends fields in the query string, POST sends a JSON body; {name} in a path is a path param */
+const pin=(d,p)=>p.in||(d.m==='GET'?'query':'body');
+const CD={'200':['ok','OK','The request worked.'],'201':['ok','Created','The resource was created.'],
+  '400':['er','Bad Request','A parameter is missing or invalid.'],'401':['wn','Unauthorized','The X-API-Key header is missing or the key is invalid.'],'501':['er','Not Implemented','This endpoint is not available yet.'],'502':['er','Bad Gateway','The upstream site could not be reached or read.'],'404':['er','Not Found','No resource matches that id.'],'405':['er','Method Not Allowed','This endpoint does not accept that HTTP method.'],
+  '429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT.'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.']};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+let view='overview',openEp=null,ms=null,ready=false,leaving=false,A=null;
+
+/* theme + mobile menu */
+const root=document.documentElement,side=$('#side'),menu=$('#menu');
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('neyhra-theme',t)}catch(e){}};
+const setMenu=o=>{side.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')};
+menu.onclick=()=>setMenu(!side.classList.contains('open'));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+/* sidebar */
+function renderSide(){
+  const q=$('#q').value.trim().toLowerCase();
+  if(q){const h=CATS.flatMap(c=>c.eps.map((e,j)=>({c,e,j}))).filter(x=>(x.e.path+' '+x.e.desc+' '+x.e.m+' '+x.c.name).toLowerCase().includes(q));
+    $('#sl').innerHTML=h.length?h.map(x=>'<a class="sl" href="#'+slug(x.c.name)+'/'+x.j+'"><span class="mt">'+x.e.m+'</span>'+esc(x.e.path)+'</a>').join(''):'<p class="hint" style="padding:8px 10px">No endpoint matches "'+esc(q)+'".</p>';return}
+  $('#sl').innerHTML='<a class="sl" href="#overview" '+(view==='overview'?'aria-current="true"':'')+'>Overview</a><h4>Endpoints</h4>'
+  +CATS.map(c=>'<a class="sh" href="#'+slug(c.name)+'" '+(view===slug(c.name)?'aria-current="true"':'')+'>'+esc(c.name)+'<em>'+c.eps.length+'</em></a>').join('');
+}
+$('#q').oninput=renderSide;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMenu(true);$('#q').focus()}});
+const HIST=[];let LANG='curl';try{LANG=localStorage.getItem('neyhra-lang')||'curl'}catch(e){}
+const resetIn=()=>{const d=new Date(),l=86400-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()),p=n=>String(n).padStart(2,'0');return p(Math.floor(l/3600)%24)+':'+p(Math.floor(l/60)%60)+':'+p(l%60)};
+const tickRs=()=>$$('.rs').forEach(x=>x.textContent=resetIn());setInterval(tickRs,1000);
+const histHTML=()=>HIST.length?'<div class="scroll"><table class="codes">'+HIST.map(h=>'<tr><td class="c'+h.c[0]+'"><b>'+h.c+'</b></td><td><span class="mt">'+h.m+'</span> '+esc(h.p)+' <span>· '+h.ms+' ms · '+h.t+'</span></td></tr>').join('')+'</table></div>':'<p class="empty">No requests yet. Run an endpoint and it will show up here.</p>';
+const num=n=>n.toLocaleString('en-US');
+function overview(){
+  const total=CATS.reduce((n,c)=>n+c.eps.length,0),cmd='curl "'+BASE+'/api/ping" -H "'+HDR+': '+ME.key+'"';
+  return '<div class="view"><h1>Overview</h1><p class="lead">Signed in as <b>'+esc(ME.email)+'</b>. Copy your key, then pick a category on the left to try endpoints.</p>'
+  +'<h2>Quick start</h2><div class="box"><ol class="steps"><li><b>Copy your key</b> from the section below.</li><li><b>Send a request</b> to <code>'+BASE+'</code> with your key in the <code>'+HDR+'</code> header.</li><li><b>Read the response.</b> Check the status code first, then the JSON body.</li></ol>'
+  +'<div style="padding:0 16px 16px;display:flex;gap:8px;align-items:flex-start"><pre style="flex:1;min-width:0">'+esc(cmd)+'</pre><button class="btn sm" type="button" data-act="copytxt" data-txt="'+esc(cmd)+'">Copy</button></div></div>'
+  +'<div class="box"><div class="box-h"><strong>Live status</strong><span>Live</span></div><div class="stats">'
+  +'<div class="st"><small>Server</small><b id="s-sv"></b></div>'
+  +'<div class="st"><small>Time (GMT+7)</small><b id="s-tm">--:--:--</b></div>'
+  +'<div class="st"><small>Requests left today</small><b id="s-lm"></b><div class="bar" aria-hidden="true"><i id="s-br"></i></div></div>'
+  +'<div class="st"><small>Plan</small><b>'+ME.plan+'</b></div>'
+  +'<div class="st"><small>Balance</small><b>Rp'+ME.balance.toLocaleString('id-ID')+'</b></div>'
+  +'<div class="st"><small>Endpoints</small><b>'+total+'</b></div></div></div>'
+  +'<h2>Your API key</h2><p class="lead" style="margin-top:6px">Send it in the <code>'+HDR+'</code> header. Treat it like a password.</p>'
+  +'<div class="box"><div class="keyrow"><input class="key" id="key" type="password" readonly value="'+ME.key+'" aria-label="Your API key">'
+  +'<button class="ibtn" id="eye" type="button" aria-label="Show API key" aria-pressed="false"></button><button class="btn" id="cpk" type="button">Copy</button><button class="btn" type="button" data-act="regen">Regenerate</button></div>'+(ME.plan!=='Free'?'<div class="keyrow" style="padding-top:0"><input class="key" id="ckey" style="background:var(--bg)" placeholder="Custom key: 12 to 40 characters, letters, numbers, - and _" autocomplete="off" spellcheck="false" aria-label="Custom API key"><button class="btn" type="button" data-act="custom">Set custom key</button></div>':'')+'<p class="hint" id="keyMsg" style="padding:0 16px 14px;margin:0">Regenerating revokes the current key right away.'+(ME.plan==='Free'?' Custom keys come with Premium and VIP.':'')+'</p></div>'
+  +'<h2>Rate limits</h2><p class="lead" style="margin-top:6px">Every plan resets at 00:00 GMT (07:00 GMT+7), in <b class="rs mono"></b>. Past the limit you get a 429. Every response includes <code>X-RateLimit-Remaining</code>.</p>'
+  +'<div class="box scroll"><table class="codes"><tr><td><b>Free</b></td><td>500 requests per day</td></tr><tr><td><b>Premium</b></td><td>10,000 requests per day</td></tr><tr><td><b>VIP</b></td><td>Unlimited</td></tr></table></div>'
+  +'<h2>Recent requests</h2><div class="box">'+histHTML()+'</div></div>';
+}
+function stats(){
+  const sv=$('#s-sv'),lm=$('#s-lm'),br=$('#s-br');
+  if(sv)sv.innerHTML=ms===null?'Checking…':ms<0?'<span class="dot off"></span>Unreachable':'<span class="dot"></span>Online · '+ms+' ms';
+  if(lm){if(ME.total===null){lm.textContent='Unlimited';br.style.width='100%'}else{lm.textContent=num(ME.left)+' / '+num(ME.total);br.style.width=(ME.total?ME.left/ME.total*100:0)+'%'}}
+}
+async function pingMs(){const t=performance.now();try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok)throw 0;ms=Math.round(performance.now()-t)}catch(e){ms=-1}stats()}
+setInterval(pingMs,15000);
+setInterval(()=>{const t=$('#s-tm');if(t)t.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false})},1000);
+
+const EYE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M6.2 4A7.5 7.5 0 0 1 8 3.5c4.5 0 7 4.5 7 4.5a11 11 0 0 1-2 2.4M9.7 11.7A7.3 7.3 0 0 1 8 12.5C3.5 12.5 1 8 1 8a11 11 0 0 1 3-3"/></svg>';
+async function copy(t,b){try{await navigator.clipboard.writeText(t);const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1300)}catch(e){b.textContent='Copy failed'}}
+
+/* status code table (inside every endpoint) */
+const IC={ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.2l2 2 4-4.4"/></svg>',
+ er:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.2"/></svg>',
+ wn:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3M8 11.6v.2"/></svg>'};
+const codesFor=d=>{const ok=String(d.ok||200);
+  return '<h3>HTTP status codes</h3><div class="scroll"><table class="codes">'+[ok,'400','401',...(/\{/.test(d.path)?['404']:[]),'405','429','500',...(d.soon?['501']:[]),...(d.path==='/api/ytpost'?['404','502']:[])].map(c=>{const x=CD[c];return '<tr data-code="'+c+'"><td class="'+x[0]+'">'+IC[x[0]]+'<b>'+c+'</b></td><td><strong>'+x[1]+'</strong> <span>· '+x[2]+'</span></td></tr>'}).join('')+'</table></div>'};
+
+const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,typeof v]]);
+const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · e.g. <code>'+esc(p.ph)+'</code></td></tr>').join('')+'</table></div>':'';
+const fieldsFor=e=>'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
+/* category view */
+function category(c){
+  return '<div class="view"><h1>'+esc(c.name)+'</h1><p class="lead">'+c.eps.length+' endpoint'+(c.eps.length>1?'s':'')+'. Open one, fill the fields, and press Execute. Requests are real and count against your quota.</p>'
+  +c.eps.map((e,i)=>'<div class="ep'+(openEp===i?' open':'')+'" data-i="'+i+'" id="ep'+i+'"><button class="ep-q" type="button" aria-expanded="'+(openEp===i)+'"><span class="m '+e.m+'">'+e.m+'</span><span class="p">'+esc(e.path)+'</span><span class="d">'+esc(e.desc)+'</span><span class="chev" aria-hidden="true"></span></button>'
+  +'<div class="ep-b"><div class="bt"><p class="hint" style="margin-top:12px">'+esc(e.desc)+'</p><button class="btn sm" style="margin-top:8px;flex:none" type="button" data-act="link" data-h="'+slug(c.name)+'/'+i+'">Copy link</button></div>'+paramsFor(e)+'<h3>Try it</h3>'
+  +e.params.map(p=>'<div class="f"><label for="f'+i+p.n+'">'+esc(p.n)+'<span>'+(p.req?'required':'optional')+' · '+pin(e,p)+'</span></label><input id="f'+i+p.n+'" data-p="'+p.n+'" placeholder="'+esc(p.ph)+'" autocomplete="off"></div>').join('')
+  +'<div class="f"><label>API key<span>read only</span></label><input type="password" readonly value="'+ME.key+'" tabindex="-1"></div>'
+  +'<div class="run"><button class="btn pri" type="button" data-run>Execute</button></div>'
+  +'<div class="out"></div>'+fieldsFor(e)+codesFor(e)+'</div></div>').join('')+'</div>';
+}
+
+/* router: #overview, #category, #category/index */
+function route(){
+  if(!ready)return;
+  const [v,i]=(location.hash.slice(1)||'overview').split('/');
+  const c=CATS.find(c=>slug(c.name)===v);
+  view=c?v:'overview';openEp=c&&i!==undefined&&c.eps[+i]?+i:null;
+  $('#main').innerHTML=c?category(c):overview();
+  if(!c){const eye=$('#eye');eye.innerHTML=EYE;
+    eye.onclick=()=>{const k=$('#key'),s=k.type==='password';k.type=s?'text':'password';eye.innerHTML=s?EYE_OFF:EYE;eye.setAttribute('aria-pressed',s);eye.setAttribute('aria-label',s?'Hide API key':'Show API key')};
+    $('#cpk').onclick=e=>copy(ME.key,e.target);stats()}
+  renderSide();tickRs();setMenu(false);
+  if(!c)refreshMe().then(stats).catch(()=>{});
+  $$('#main .view>*').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,8)));$$('#sl>*').forEach((el,i)=>el.style.setProperty('--i',i));
+  if(openEp!==null)requestAnimationFrame(()=>$('#ep'+openEp)?.scrollIntoView({block:'start'}));else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* key rotation */
+async function keyCall(btn,body,label,okMsg){
+  const msg=$('#keyMsg');btn.disabled=true;btn.textContent='Working…';
+  try{
+    const r=await A.apiFetch('/api/me/key',{method:'POST',body});
+    ME.key=r.apiKey;const k=$('#key');k.value=ME.key;k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');
+    const c=$('#ckey');if(c)c.value='';msg.textContent=okMsg;
+  }catch(e){msg.textContent=e.message}
+  btn.disabled=false;btn.textContent=label;
+}
+
+/* endpoint interactions */
+function snips(m,url,body){
+  const j=body?JSON.stringify(body):null,K=ME.key;
+  return{
+  curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'"'+(j?' \\\n  -H "Content-Type: application/json" \\\n  -d \''+j+'\'':''),
+  node:'const res = await fetch("'+url+'", {\n  method: "'+m+'",\n  headers: { "'+HDR+'": "'+K+'"'+(j?', "Content-Type": "application/json"':'')+' }'+(j?',\n  body: JSON.stringify('+j+')':'')+'\n});\nconsole.log(res.status, await res.text());',
+  python:'import requests\n\nres = requests.request(\n    "'+m+'",\n    "'+url+'",\n    headers={"'+HDR+'": "'+K+'"},'+(j?'\n    json='+j+',':'')+'\n)\nprint(res.status_code, res.text)'}}
+$('#main').addEventListener('click',async e=>{
+  const act=e.target.closest('[data-act]');
+  if(act){const a=act.dataset.act,ep0=act.closest('.ep');
+    if(a==='copytxt')return copy(act.dataset.txt,act);
+    if(a==='link')return copy(location.href.split('#')[0]+'#'+act.dataset.h,act);
+    if(a==='rcopy')return copy($('.resp',ep0).textContent,act);
+    if(a==='rdl'){const u=URL.createObjectURL(new Blob([$('.resp',ep0).textContent],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='response.json';l.click();URL.revokeObjectURL(u);return}
+    if(a==='regen'){if(!act.dataset.armed){act.dataset.armed=1;act.textContent='Confirm';setTimeout(()=>{delete act.dataset.armed;act.textContent='Regenerate'},3000);return}
+      delete act.dataset.armed;return keyCall(act,{},'Regenerate','New key created. The old key no longer works.')}
+    if(a==='custom'){const v=$('#ckey').value.trim();if(!v){$('#keyMsg').textContent='Type the custom key you want first.';return}
+      return keyCall(act,{custom:v},'Set custom key','Custom key saved. The old key no longer works.')}
+  }
+  const ep=e.target.closest('.ep');if(!ep)return;
+  const def=CATS.find(c=>slug(c.name)===view).eps[+ep.dataset.i];
+  if(e.target.closest('.ep-q')){const o=ep.classList.toggle('open');$('.ep-q',ep).setAttribute('aria-expanded',o);return}
+  const tab=e.target.closest('.tab');
+  if(tab){LANG=tab.dataset.t;try{localStorage.setItem('neyhra-lang',LANG)}catch(x){}$$('.tab',ep).forEach(t=>t.setAttribute('aria-selected',t===tab));$('.snip',ep).textContent=ep._s[tab.dataset.t];return}
+  const cp=e.target.closest('.cp');if(cp)return copy($('.snip',ep).textContent,cp);
+  const b=e.target.closest('[data-run]');if(!b)return;
+  const q=new URLSearchParams(),miss=[],pa={},bd={},out=$('.out',ep);
+  $$('[data-p]',ep).forEach(i=>{const v=i.value.trim(),p=def.params.find(x=>x.n===i.dataset.p),w=pin(def,p);
+    if(v){if(w==='path')pa[p.n]=v;else if(w==='query')q.set(p.n,v);else bd[p.n]=p.t==='number'&&!isNaN(v)?Number(v):v}else if(p.req)miss.push(p.n)});
+  out.classList.add('show');
+  if(miss.length){out.innerHTML='<p class="hint c4">Fill in the required field'+(miss.length>1?'s':'')+': '+esc(miss.join(', '))+'.</p>';return}
+  const url=BASE+def.path.replace(/\{(\w+)\}/g,(_,k)=>encodeURIComponent(pa[k]||''))+(q.toString()?'?'+q:'');
+  ep._s=snips(def.m,url,Object.keys(bd).length?bd:null);
+  b.disabled=true;b.classList.add('busy');b.textContent='Running…';const t0=performance.now();
+  const init={method:def.m,headers:{[HDR]:ME.key}};
+  if(Object.keys(bd).length){init.headers['Content-Type']='application/json';init.body=JSON.stringify(bd)}
+  let code,body=null,remaining=null;
+  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}}
+  catch(err){code='0';body={error:'Network error',message:'Could not reach the server.'}}
+  const took=Math.round(performance.now()-t0);
+  if(remaining&&/^\d+$/.test(remaining)){ME.left=+remaining;stats()}
+  const k='c'+(code==='0'?'5':code[0]);
+  b.disabled=false;b.classList.remove('busy');b.textContent='Execute';
+  out.innerHTML='<h3>Request</h3><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="curl" aria-selected="true">cURL</button><button class="tab" role="tab" data-t="node" aria-selected="false">Node.js</button><button class="tab" role="tab" data-t="python" aria-selected="false">Python</button><button class="btn cp" type="button">Copy</button></div><pre class="snip" style="border-top:0;border-radius:0 0 6px 6px"></pre>'
+   +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span><button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button></div><pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
+   +(code==='429'?'<p class="hint c4">Your daily quota is used up. Resets in <b class="rs mono"></b>. <a class="btn pri sm" href="/profile">Upgrade plan</a></p>':'');
+  HIST.unshift({t:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false}),m:def.m,p:url.replace(BASE,''),c:code,ms:took});HIST.length=Math.min(HIST.length,8);tickRs();
+  $$('.tab',ep).forEach(t=>t.setAttribute('aria-selected',t.dataset.t===LANG));$('.snip',ep).textContent=ep._s[LANG];
+  $$('.codes tr',ep).forEach(r=>r.classList.toggle('hit',r.dataset.code===code));
+});
+
+/* boot: require a Google session, load the account, then show the docs */
+async function refreshMe(){
+  const d=await A.apiFetch('/api/me');
+  Object.assign(ME,{key:d.apiKey,plan:d.planName,balance:d.balance,total:d.quota.limit,left:d.quota.left,email:d.email,name:d.name});
+}
+async function boot(){
+  try{
+    A=await import('/auth.js');
+    const user=await A.authReady;
+    if(!user){location.replace('/login?next='+encodeURIComponent('/docs'+location.hash));return}
+    A.onUser(u=>{if(!u&&!leaving)location.replace('/login?next=/docs')});
+    await refreshMe();
+    const so=$('#signout');so.hidden=false;
+    so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')};
+  }catch(e){
+    $('#main').innerHTML='<div class="view"><h1>Could not load your account</h1><p class="lead">'+esc(e.message||'Unknown error')+'</p><p style="margin-top:16px"><button class="btn pri" type="button" onclick="location.reload()">Try again</button></p></div>';
+    return;
+  }
+  ready=true;route();pingMs();setTimeout(()=>side.classList.remove('boot'),1400);
+}
+boot();
+</script>
+</body>
+</html>

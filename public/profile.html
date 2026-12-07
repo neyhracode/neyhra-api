@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile · NeyhraAPI</title>
+<meta name="description" content="Your NeyhraAPI plan, balance, top-up and order history.">
+<meta name="theme-color" content="#5b3fc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3fc4'/%3E%3Ctext x='16' y='22.5' font-family='Arial,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f8;--surface:#fff;--sunken:#efeef3;--ink:#17151f;--mid:#5b5966;--faint:#6a6875;--line:#e3e2e9;--line-2:#cfcdd8;--accent:#5b3fc4;--accent-hover:#4c33a8;--accent-ink:#fff;--accent-soft:#efebfb;--accent-text:#4a31a8;--ok:#1f7a4d;--warn:#a1361f;--amber:#8a5a00;--r-sm:6px;--r-md:10px;--r-lg:14px;--pad:clamp(16px,4vw,32px);--sans:'Instrument Sans','Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+:root[data-theme=dark]{--bg:#111015;--surface:#18171e;--sunken:#1e1d25;--ink:#ecebf1;--mid:#a6a4b1;--faint:#8a8896;--line:#2a2833;--line-2:#3a3845;--accent:#9d89f6;--accent-hover:#b1a1f8;--accent-ink:#15102b;--accent-soft:#241e40;--accent-text:#b7a9f9;--ok:#5fcf98;--warn:#f08c74;--amber:#e3b04b;color-scheme:dark}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;background:var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh;transition:background-color .3s,color .3s}
+a{color:inherit;text-underline-offset:3px}
+a[href],button,label{cursor:pointer}button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.mono{font-family:var(--mono)}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1080px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 14px var(--sans)}
+.logo b{font-weight:600;color:var(--mid)}
+.sp{margin-left:auto}
+.btn,.ibtn{font:500 14px var(--sans);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:border-color .15s,background .15s}
+.btn{padding:0 14px}.ibtn{width:36px;flex:none}.ibtn svg{width:16px;height:16px}
+.btn:hover,.ibtn:hover{border-color:var(--ink)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.55}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,44px) var(--pad) 72px}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em}
+.lead{margin-top:10px;color:var(--mid);max-width:560px}
+h2{font-size:13px;font-weight:600;color:var(--mid);margin:0 0 10px;letter-spacing:.01em}
+.who{display:flex;align-items:center;gap:14px;margin-top:22px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-weight:600;font-size:18px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.who b{display:block;font-weight:600}.who span{color:var(--mid);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;min-width:0}
+.box.full{grid-column:1/-1}
+.big{font:500 30px/1.15 var(--mono);letter-spacing:-.04em}
+.sub{margin-top:4px;color:var(--mid);font-size:14px}
+.tag{display:inline-block;font:500 11px var(--mono);padding:3px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent-text);margin-left:8px;vertical-align:middle}
+.tag.off{background:var(--sunken);color:var(--mid)}
+.bar{height:6px;border-radius:3px;background:var(--sunken);margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{margin-top:12px;font-size:13.5px;color:var(--mid)}
+.seg{display:grid;gap:8px;margin-bottom:14px}
+.seg.two{grid-template-columns:1fr 1fr}.seg.three{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:block;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;font-size:14px;font-weight:500;transition:border-color .15s,background .15s}
+.opt small{display:block;font:12px var(--mono);color:var(--mid);font-weight:400;margin-top:2px}
+.opt input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.sum{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;font-size:14px;color:var(--mid)}
+.sum b{color:var(--ink);font-weight:600}
+.msg{margin-top:12px;font-size:13.5px}.msg.ok{color:var(--ok)}.msg.er{color:var(--warn)}
+.msg:empty{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mid);font-size:13px}
+tr:last-child td{border-bottom:0}
+td:last-child,th:last-child{text-align:right;font-family:var(--mono)}
+.scroll{overflow-x:auto}
+.empty{color:var(--mid);padding:6px 0}
+.view>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.btn,.ibtn{min-height:44px}.ibtn{width:44px}.btn.sm{min-height:36px}.nav .hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('neyhra-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="/" aria-label="NeyhraAPI home"><i aria-hidden="true">N</i><span>Neyhra<b>API</b></span></a>
+  <span class="sp"></span>
+  <a class="btn hide-s" href="/docs">Docs</a>
+  <button class="btn" id="signout" type="button" hidden>Sign out</button>
+  <button class="ibtn" id="theme" type="button" aria-label="Switch theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+</div></header>
+<main class="wrap" id="main" tabindex="-1"><p class="empty">Loading…</p></main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const root=document.documentElement;
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('neyhra-theme',t)}catch(e){}};
+const fmtDate=ms=>new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const TG='https://t.me/nandaicikiwir',WA='https://wa.me/6285760175216';
+let A=null,ME=null,leaving=false,sel={plan:'premium',days:30};
+
+function render(){
+  const m=ME,paid=m.plan!=='free',unl=m.quota.limit===null;
+  const pct=unl?100:Math.min(100,m.quota.used/m.quota.limit*100);
+  const topup='Hi, I want to top up my NeyhraAPI balance. Account: '+m.email;
+  $('#main').innerHTML='<div class="view"><h1>Profile</h1><p class="lead">Your plan, balance and orders.</p>'
+  +'<div class="who"><div class="av">'+(m.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(m.photo)+'">':esc((m.name||'?')[0].toUpperCase()))+'</div><div><b>'+esc(m.name)+'</b><span>'+esc(m.email)+'</span></div></div>'
+  +'<div class="grid">'
+  +'<section class="box" aria-labelledby="h-plan"><h2 id="h-plan">Current plan</h2><div class="big">'+esc(m.planName)+'<span class="tag'+(paid?'':' off')+'">'+(paid?'ACTIVE':'FREE')+'</span></div>'
+  +'<p class="sub">'+(paid?(m.planExpiresAt?'Active until '+fmtDate(m.planExpiresAt)+' (GMT+7)':'No expiry date'):'Upgrade for more daily requests and custom keys.')+'</p>'
+  +'<div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+  +'<p class="note">'+(unl?'Unlimited requests. '+m.quota.used.toLocaleString('en-US')+' used today.':m.quota.used.toLocaleString('en-US')+' of '+m.quota.limit.toLocaleString('en-US')+' requests used today. Resets at 00:00 GMT.')+'</p></section>'
+  +'<section class="box" aria-labelledby="h-bal"><h2 id="h-bal">Balance</h2><div class="big" id="bal">'+rp(m.balance)+'</div><p class="sub">Used to buy plans. Unused balance stays in your account.</p>'
+  +'<div class="row"><a class="btn pri" target="_blank" rel="noopener" href="'+WA+'?text='+encodeURIComponent(topup)+'">Top up on WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="'+TG+'">Telegram</a></div>'
+  +'<p class="note">Top-ups are paid by QRIS or bank transfer and confirmed by our team. Mention <b>'+esc(m.email)+'</b> so we can find your account.</p></section>'
+  +'<section class="box full" aria-labelledby="h-buy"><h2 id="h-buy">Buy a plan with your balance</h2>'
+  +'<div class="seg two" role="radiogroup" aria-label="Plan">'+['premium','vip'].map(p=>'<label class="opt"><input type="radio" name="plan" value="'+p+'"'+(sel.plan===p?' checked':'')+'><span>'+(p==='vip'?'VIP':'Premium')+'<small>'+(p==='vip'?'Unlimited requests':'10,000 requests / day')+'</small></span></label>').join('')+'</div>'
+  +'<div class="seg three" role="radiogroup" aria-label="Duration">'+[1,10,30].map(d=>'<label class="opt"><input type="radio" name="days" value="'+d+'"'+(sel.days===d?' checked':'')+'><span>'+(d===30?'1 month':d+' day'+(d>1?'s':''))+'<small data-price="'+d+'"></small></span></label>').join('')+'</div>'
+  +'<div class="sum" id="sum"></div><div class="row"><button class="btn pri" id="buy" type="button">Buy</button></div><p class="msg" id="buyMsg" role="status"></p></section>'
+  +'<section class="box full" aria-labelledby="h-ord"><h2 id="h-ord">Order history</h2><div id="orders"><p class="empty">Loading…</p></div></section>'
+  +'</div></div>';
+  $$('input[name=plan],input[name=days]').forEach(i=>i.onchange=()=>{sel.plan=$('input[name=plan]:checked').value;sel.days=+$('input[name=days]:checked').value;armed=false;summary()});
+  $('#buy').onclick=buy;summary();loadOrders();
+}
+
+let armed=false,armT=0;
+function summary(){
+  const price=ME.prices[sel.plan][sel.days];
+  $$('[data-price]').forEach(el=>el.textContent=rp(ME.prices[sel.plan][el.dataset.price]));
+  const after=ME.balance-price,enough=after>=0,same=ME.plan===sel.plan&&ME.planExpiresAt;
+  const switching=ME.plan!=='free'&&ME.plan!==sel.plan;
+  $('#sum').innerHTML='<b>'+(sel.plan==='vip'?'VIP':'Premium')+'</b> for '+sel.days+' day'+(sel.days>1?'s':'')+': <b>'+rp(price)+'</b>. '
+   +(enough?'Balance after: '+rp(after)+'. ':'<span style="color:var(--warn)">You need '+rp(-after)+' more. Top up first.</span> ')
+   +(same?'Extends your current plan from its end date.':switching?'<span style="color:var(--amber)">This replaces your current '+esc(ME.planName)+' plan right away; its remaining time is not carried over.</span>':'Starts right away.');
+  const b=$('#buy');b.disabled=!enough;b.textContent=armed?'Confirm purchase':'Buy';
+}
+async function buy(){
+  const b=$('#buy'),msg=$('#buyMsg');
+  if(!armed){armed=true;summary();clearTimeout(armT);armT=setTimeout(()=>{armed=false;summary()},4000);return}
+  armed=false;clearTimeout(armT);b.disabled=true;b.textContent='Working…';msg.className='msg';msg.textContent='';
+  try{
+    await A.apiFetch('/api/me/purchase',{method:'POST',body:{plan:sel.plan,days:sel.days}});
+    ME=await A.apiFetch('/api/me');render();
+    const m=$('#buyMsg');m.className='msg ok';m.textContent='Done. Your plan is active.';
+  }catch(e){msg.className='msg er';msg.textContent=e.message;summary()}
+}
+async function loadOrders(){
+  const box=$('#orders');
+  try{
+    const {orders}=await A.apiFetch('/api/me/orders');
+    box.innerHTML=orders.length?'<div class="scroll"><table><tr><th>Date (GMT+7)</th><th>Plan</th><th>Amount</th></tr>'+orders.map(o=>'<tr><td>'+fmtDate(o.at)+'</td><td>'+(o.plan==='vip'?'VIP':'Premium')+' · '+o.days+' day'+(o.days>1?'s':'')+(o.extended?' · extended':'')+'</td><td>'+rp(o.price)+'</td></tr>').join('')+'</table></div>':'<p class="empty">No orders yet.</p>';
+  }catch(e){box.innerHTML='<p class="empty">Could not load orders: '+esc(e.message)+'</p>'}
+}
+async function boot(){
+  try{
+    A=await import('/auth.js');
+    const user=await A.authReady;
+    if(!user){location.replace('/login?next=/profile');return}
+    A.onUser(u=>{if(!u&&!leaving)location.replace('/login?next=/profile')});
+    ME=await A.apiFetch('/api/me');
+    const so=$('#signout');so.hidden=false;so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')};
+    render();
+  }catch(e){$('#main').innerHTML='<h1>Could not load your account</h1><p class="lead">'+esc(e.message||'Unknown error')+'</p><div class="row"><button class="btn pri" type="button" onclick="location.reload()">Try again</button></div>'}
+}
+boot();
+</script>
+</body>
+</html>

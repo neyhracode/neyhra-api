@@ -31,13 +31,16 @@ Kenapa Redis: tiap request API harus cek kuota dan menambah hitungan. Kalau itu 
 5. **Project settings -> Service accounts -> Generate new private key**. Isi file JSON itu (satu baris,
    atau di-base64) dipakai untuk env `FIREBASE_SERVICE_ACCOUNT`. Jangan commit file ini.
 
-### 2. Upstash
-Buat database Redis di upstash.com, salin REST URL dan token. Atau di Vercel: Storage / Marketplace ->
+### 2. Redis
+Cara paling simpel: pakai Redis apa saja (Redis Cloud, Railway, VPS, dll) dan isi satu env `REDIS_URL`
+(format `redis://default:PASSWORD@host:6379`, atau `rediss://` kalau TLS).
+
+Alternatif Upstash REST: buat database Redis di upstash.com, salin REST URL dan token. Atau di Vercel: Storage / Marketplace ->
 Upstash for Redis, lalu env `KV_REST_API_URL` dan `KV_REST_API_TOKEN` terisi otomatis (sudah didukung).
 
 ### 3. Deploy
 Push ke GitHub, Import di Vercel (Framework: Other, tanpa build command), lalu isi Environment Variables:
-`FIREBASE_SERVICE_ACCOUNT`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. Deploy ulang.
+`FIREBASE_SERVICE_ACCOUNT` dan `REDIS_URL` (atau pasangan `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`). Deploy ulang.
 Domain: Settings -> Domains -> tambahkan `api.neyhraplayground.my.id`.
 
 Cara lain: `npm i -g vercel` lalu `vercel` di folder ini.

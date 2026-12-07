@@ -83,6 +83,7 @@ Kalau endpoint butuh paket npm baru, tambahkan juga `import 'nama-paket';` di `l
 Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
 `GET /api/ping` (cek key, tidak memotong kuota), `GET /api/ytpost?url=<link post atau id>&max_width=0`
 (URL gambar full-res dari YouTube Community Post, kategori Downloader).
+`GET /api/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file `lib/endpoints/_canvas-tulis.cjs`).
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

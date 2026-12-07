@@ -236,7 +236,7 @@ const codesFor=d=>{const ok=String(d.ok||200);
 
 const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,typeof v]]);
 const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · e.g. <code>'+esc(p.ph)+'</code></td></tr>').join('')+'</table></div>':'';
-const fieldsFor=e=>'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
+const fieldsFor=e=>e.image?'<h3>Response</h3><p class="hint">Mengembalikan gambar langsung (image/jpeg atau image/png), bukan JSON.</p>':'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
 /* category view */
 function category(c){
   return '<div class="view"><h1>'+esc(c.name)+'</h1><p class="lead">'+c.eps.length+' endpoint'+(c.eps.length>1?'s':'')+'. Open one, fill the fields, and press Execute. Requests are real and count against your quota.</p>'
@@ -277,8 +277,12 @@ async function keyCall(btn,body,label,okMsg){
 }
 
 /* endpoint interactions */
-function snips(m,url,body){
+function snips(m,url,body,img){
   const j=body?JSON.stringify(body):null,K=ME.key;
+  if(img)return{
+  curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'" \\\n  -o result.jpg',
+  node:'import { writeFile } from "node:fs/promises";\n\nconst res = await fetch("'+url+'", {\n  headers: { "'+HDR+'": "'+K+'" }\n});\nconsole.log(res.status, res.headers.get("content-type"));\nawait writeFile("result.jpg", Buffer.from(await res.arrayBuffer()));',
+  python:'import requests\n\nres = requests.get(\n    "'+url+'",\n    headers={"'+HDR+'": "'+K+'"},\n)\nprint(res.status_code, res.headers["content-type"])\nopen("result.jpg", "wb").write(res.content)'};
   return{
   curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'"'+(j?' \\\n  -H "Content-Type: application/json" \\\n  -d \''+j+'\'':''),
   node:'const res = await fetch("'+url+'", {\n  method: "'+m+'",\n  headers: { "'+HDR+'": "'+K+'"'+(j?', "Content-Type": "application/json"':'')+' }'+(j?',\n  body: JSON.stringify('+j+')':'')+'\n});\nconsole.log(res.status, await res.text());',
@@ -308,19 +312,19 @@ $('#main').addEventListener('click',async e=>{
   out.classList.add('show');
   if(miss.length){out.innerHTML='<p class="hint c4">Fill in the required field'+(miss.length>1?'s':'')+': '+esc(miss.join(', '))+'.</p>';return}
   const url=BASE+def.path.replace(/\{(\w+)\}/g,(_,k)=>encodeURIComponent(pa[k]||''))+(q.toString()?'?'+q:'');
-  ep._s=snips(def.m,url,Object.keys(bd).length?bd:null);
+  ep._s=snips(def.m,url,Object.keys(bd).length?bd:null,def.image);
   b.disabled=true;b.classList.add('busy');b.textContent='Running…';const t0=performance.now();
   const init={method:def.m,headers:{[HDR]:ME.key}};
   if(Object.keys(bd).length){init.headers['Content-Type']='application/json';init.body=JSON.stringify(bd)}
-  let code,body=null,remaining=null;
-  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}}
+  let code,body=null,remaining=null,img=null,imgExt='jpg';
+  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const ct=r.headers.get('Content-Type')||'';if(ct.startsWith('image/')){const bl=await r.blob();img=URL.createObjectURL(bl);imgExt=ct.includes('png')?'png':'jpg';body='['+ct+' · '+Math.round(bl.size/1024)+' KB]'}else{const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}}}
   catch(err){code='0';body={error:'Network error',message:'Could not reach the server.'}}
   const took=Math.round(performance.now()-t0);
   if(remaining&&/^\d+$/.test(remaining)){ME.left=+remaining;stats()}
   const k='c'+(code==='0'?'5':code[0]);
   b.disabled=false;b.classList.remove('busy');b.textContent='Execute';
   out.innerHTML='<h3>Request</h3><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="curl" aria-selected="true">cURL</button><button class="tab" role="tab" data-t="node" aria-selected="false">Node.js</button><button class="tab" role="tab" data-t="python" aria-selected="false">Python</button><button class="btn cp" type="button">Copy</button></div><pre class="snip" style="border-top:0;border-radius:0 0 6px 6px"></pre>'
-   +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span><button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button></div><pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
+   +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span>'+(img?'<a class="btn sm" href="'+img+'" download="result.'+imgExt+'">Download</a>':'<button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button>')+'</div>'+(img?'<img src="'+img+'" alt="Result" style="display:block;max-width:100%;height:auto;margin:8px 0;border-radius:6px;border:1px solid rgba(128,128,128,.3)">':'')+'<pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
    +(code==='429'?'<p class="hint c4">Your daily quota is used up. Resets in <b class="rs mono"></b>. <a class="btn pri sm" href="/profile">Upgrade plan</a></p>':'');
   HIST.unshift({t:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false}),m:def.m,p:url.replace(BASE,''),c:code,ms:took});HIST.length=Math.min(HIST.length,8);tickRs();
   $$('.tab',ep).forEach(t=>t.setAttribute('aria-selected',t.dataset.t===LANG));$('.snip',ep).textContent=ep._s[LANG];

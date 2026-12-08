@@ -33,7 +33,8 @@
   ],
   "functions": {
     "api/*.js": {
-      "includeFiles": "lib/**"
+      "includeFiles": "lib/**",
+      "maxDuration": 60
     }
   },
   "headers": [

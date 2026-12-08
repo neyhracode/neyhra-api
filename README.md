@@ -89,6 +89,7 @@ Semua pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 42
 `GET /search/pinterest?q=<kata kunci>&count=1-50&variant=orig|736x|474x|236x` (kategori Search, cari pin Pinterest, video dilewati, hasil diacak; logika scraper di `lib/endpoints/_pinterest.js`).
 `GET /stalk/stalkml?id=<user id>&zone=<zone id>` (kategori Stalk, nickname dan negara akun Mobile Legends; mengecek 3 provider publik paralel; logika di `lib/endpoints/_stalkml.js`).
 `GET /downloader/aio?url=<link>` (kategori Downloader, daftar link unduhan video/audio/foto dari banyak platform via vidssave.com; logika di `lib/endpoints/_aio.js`).
+`POST /ai/editimg` (kategori AI, edit foto dengan AI dari prompt: `url` atau upload `image`, `prompt`, `model` flux_kontext|nano_banana, `ratio`; 1 gambar = edit, 2-5 = fusion; logika di `lib/endpoints/_editimg.js`). Tidak ada proxy publik bawaan: isi env `UNWATERMARK_PROXIES` (pisah koma) untuk rotasi proxy dan `UNWATERMARK_TOKEN` untuk model berbayar. `vercel.json` memberi function `maxDuration: 60` karena proses edit bisa 10-40 detik.
 Gambar OG dinamis: `GET /og.png` (rewrite ke `/api/og`, dirender `lib/og.js`, jumlah endpoint diambil dari registry; font di `lib/assets/fonts/`). Kalau render gagal, redirect ke `public/og-static.png`.
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.

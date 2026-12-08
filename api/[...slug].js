@@ -1,6 +1,7 @@
 import { fail, HttpError } from '../lib/http.js';
 import { me, rotateKey, purchase, orders } from '../lib/account.js';
 import { gateway } from '../lib/gateway.js';
+import { adminUsers, adminGrant } from '../lib/admin.js';
 import { endpointCount, catalog, skippedEndpoints } from '../lib/registry.js';
 import { db } from '../lib/firebase.js';
 import { redis } from '../lib/redis.js';
@@ -78,6 +79,15 @@ export default async function handler(req, res) {
     if (path === 'me/orders') {
       if (req.method !== 'GET') throw new HttpError(405, 'Method not allowed.');
       return await orders(req, res);
+    }
+
+    if (path === 'admin-users') {
+      if (req.method !== 'GET') throw new HttpError(405, 'Method not allowed.');
+      return await adminUsers(req, res, url);
+    }
+    if (path === 'admin-grant') {
+      if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed.');
+      return await adminGrant(req, res);
     }
 
     return await gateway(req, res, path, url);

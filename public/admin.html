@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · NeyhraAPI</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5b3fc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23FFFFFF' stroke='%23DDD6FE' stroke-width='2'/%3E%3Cpath d='M27 18 C23.5 18 22 19.8 22 23 V27.5 C22 30.2 20.2 32 17 32 C20.2 32 22 33.8 22 36.5 V41 C22 44.2 23.5 46 27 46' fill='none' stroke='%237C3AED' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M37 18 C40.5 18 42 19.8 42 23 V27.5 C42 30.2 43.8 32 47 32 C43.8 32 42 33.8 42 36.5 V41 C42 44.2 40.5 46 37 46' fill='none' stroke='%237C3AED' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f8;--surface:#fff;--sunken:#efeef3;--ink:#17151f;--mid:#5b5966;--faint:#6a6875;--line:#e3e2e9;--line-2:#cfcdd8;--accent:#5b3fc4;--accent-hover:#4c33a8;--accent-ink:#fff;--accent-soft:#efebfb;--accent-text:#4a31a8;--ok:#1f7a4d;--warn:#a1361f;--amber:#8a5a00;--r-sm:6px;--r-md:10px;--r-lg:14px;--pad:clamp(16px,4vw,32px);--sans:'Instrument Sans','Helvetica Neue',Helvetica,Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+:root[data-theme=dark]{--bg:#111015;--surface:#18171e;--sunken:#1e1d25;--ink:#ecebf1;--mid:#a6a4b1;--faint:#8a8896;--line:#2a2833;--line-2:#3a3845;--accent:#9d89f6;--accent-hover:#b1a1f8;--accent-ink:#15102b;--accent-soft:#241e40;--accent-text:#b7a9f9;--ok:#5fcf98;--warn:#f08c74;--amber:#e3b04b;color-scheme:dark}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;background:var(--bg)}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh;transition:background-color .3s,color .3s}
+a{color:inherit;text-underline-offset:3px}
+a[href],button,label{cursor:pointer}button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.mono{font-family:var(--mono)}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1080px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.logo-ico{width:30px;height:30px;display:block;flex:none;overflow:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
+.logo-ico rect{fill:var(--surface);stroke:var(--line-2);transition:stroke .25s ease,fill .25s ease}
+.logo-ico .bl,.logo-ico .br{stroke:var(--accent);transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
+.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent))}
+.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:var(--accent);fill:var(--accent-soft)}
+.logo:hover .logo-ico .bl,.logo:focus-visible .logo-ico .bl{transform:translateX(-2.6px)}
+.logo:hover .logo-ico .br,.logo:focus-visible .logo-ico .br{transform:translateX(2.6px)}
+.logo:active .logo-ico{transform:scale(.95)}
+.logo:active .logo-ico .bl{transform:translateX(1px)}
+.logo:active .logo-ico .br{transform:translateX(-1px)}
+.logo b{font-weight:600;color:var(--mid)}
+.sp{margin-left:auto}
+.btn,.ibtn{font:500 14px var(--sans);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:border-color .15s,background .15s}
+.btn{padding:0 14px}.ibtn{width:36px;flex:none}.ibtn svg{width:16px;height:16px}
+.btn:hover,.ibtn:hover{border-color:var(--ink)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.55}
+.btn.sm{height:28px;padding:0 10px;font-size:13px}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,44px) var(--pad) 72px}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:600;line-height:1.05;letter-spacing:-.04em}
+.lead{margin-top:10px;color:var(--mid);max-width:560px}
+h2{font-size:13px;font-weight:600;color:var(--mid);margin:0 0 10px;letter-spacing:.01em}
+.who{display:flex;align-items:center;gap:14px;margin-top:22px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:grid;place-items:center;font-weight:600;font-size:18px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.who b{display:block;font-weight:600}.who span{color:var(--mid);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;min-width:0}
+.box.full{grid-column:1/-1}
+.big{font:500 30px/1.15 var(--mono);letter-spacing:-.04em}
+.sub{margin-top:4px;color:var(--mid);font-size:14px}
+.tag{display:inline-block;font:500 11px var(--mono);padding:3px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent-text);margin-left:8px;vertical-align:middle}
+.tag.off{background:var(--sunken);color:var(--mid)}
+.bar{height:6px;border-radius:3px;background:var(--sunken);margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.note{margin-top:12px;font-size:13.5px;color:var(--mid)}
+.seg{display:grid;gap:8px;margin-bottom:14px}
+.seg.two{grid-template-columns:1fr 1fr}.seg.three{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:block;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;font-size:14px;font-weight:500;transition:border-color .15s,background .15s}
+.opt small{display:block;font:12px var(--mono);color:var(--mid);font-weight:400;margin-top:2px}
+.opt input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.sum{border-top:1px solid var(--line);padding-top:14px;margin-top:4px;font-size:14px;color:var(--mid)}
+.sum b{color:var(--ink);font-weight:600}
+.msg{margin-top:12px;font-size:13.5px}.msg.ok{color:var(--ok)}.msg.er{color:var(--warn)}
+.msg:empty{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mid);font-size:13px}
+tr:last-child td{border-bottom:0}
+td:last-child,th:last-child{text-align:right;font-family:var(--mono)}
+.scroll{overflow-x:auto}
+.empty{color:var(--mid);padding:6px 0}
+.view>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.btn,.ibtn{min-height:44px}.ibtn{width:44px}.btn.sm{min-height:36px}.nav .hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.tools form{display:flex;gap:8px;flex:1 1 320px;min-width:0}
+.inp{font:400 14px var(--sans);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);height:36px;padding:0 12px;min-width:0;width:100%}
+.inp:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.inp.num{font-family:var(--mono)}
+.list{margin-top:18px;display:grid;gap:10px}
+.u{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.u.open{border-color:var(--accent)}
+.uh{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.uh .av{width:40px;height:40px;font-size:16px}
+.ui{flex:1 1 200px;min-width:0}
+.ui b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui span{display:block;color:var(--mid);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;color:var(--mid);text-align:right}
+.um .mono{color:var(--ink)}
+.tag.vip{background:var(--amber);color:var(--surface)}
+.tag.free{background:var(--sunken);color:var(--mid)}
+.tag{margin-left:0}
+.panel{border-top:1px solid var(--line);padding:16px;background:var(--bg);display:grid;gap:18px}
+.fld>label,.fld>.lbl{display:block;font-size:13px;font-weight:500;color:var(--mid);margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips .inp{width:150px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+.chk input{width:16px;height:16px;accent-color:var(--accent)}
+.seg.three .opt span{text-align:center}
+.pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.pn-grid{grid-template-columns:1fr}.inp{min-height:44px}.um{align-items:flex-start;text-align:left}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('neyhra-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="/" aria-label="NeyhraAPI home"><svg class="logo-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/><path class="bl" d="M27 18 C23.5 18 22 19.8 22 23 V27.5 C22 30.2 20.2 32 17 32 C20.2 32 22 33.8 22 36.5 V41 C22 44.2 23.5 46 27 46" fill="none" stroke="#7C3AED" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path class="br" d="M37 18 C40.5 18 42 19.8 42 23 V27.5 C42 30.2 43.8 32 47 32 C43.8 32 42 33.8 42 36.5 V41 C42 44.2 40.5 46 37 46" fill="none" stroke="#7C3AED" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Neyhra<b>API</b></span></a>
+  <span class="sp"></span>
+  <a class="btn hide-s" href="/profile">Profile</a>
+  <button class="btn" id="signout" type="button" hidden>Sign out</button>
+  <button class="ibtn" id="theme" type="button" aria-label="Switch theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+</div></header>
+<main class="wrap" id="main" tabindex="-1"><p class="empty">Loading…</p></main>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const root=document.documentElement;
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('neyhra-theme',t)}catch(e){}};
+const fmtDate=ms=>new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const PN={free:'Free',premium:'Premium',vip:'VIP'};
+let A=null,users=[],openUid=null,leaving=false,mode={q:'',filter:''},form={plan:'premium',days:30,permanent:false},armed=false,armT=0;
+
+function shell(){
+  $('#main').innerHTML='<h1>Admin</h1><p class="lead">Give Premium or VIP to a user, take it back, or adjust their balance.</p>'
+  +'<div class="tools"><form id="sf" role="search"><input class="inp" id="q" type="search" placeholder="Search by email or user ID" aria-label="Search users" autocomplete="off"><button class="btn pri" type="submit">Search</button></form>'
+  +'<button class="btn" id="bPaid" type="button">Premium &amp; VIP users</button><button class="btn" id="bNew" type="button">Newest users</button></div>'
+  +'<p class="note" id="status" role="status"></p><div class="list" id="list"></div>';
+  $('#sf').onsubmit=e=>{e.preventDefault();load({q:$('#q').value.trim(),filter:''})};
+  $('#bPaid').onclick=()=>{$('#q').value='';load({q:'',filter:'paid'})};
+  $('#bNew').onclick=()=>{$('#q').value='';load({q:'',filter:''})};
+}
+async function load(m){
+  mode=m;openUid=null;const st=$('#status');st.textContent='Loading…';
+  try{
+    const qs=new URLSearchParams();if(m.q)qs.set('q',m.q);if(m.filter)qs.set('filter',m.filter);
+    users=(await A.apiFetch('/api/admin-users'+(qs.toString()?'?'+qs:''))).users;
+    st.textContent=m.q?users.length+' result'+(users.length===1?'':'s')+' for "'+m.q+'"':m.filter==='paid'?users.length+' user'+(users.length===1?'':'s')+' with an active Premium or VIP plan':'Newest '+users.length+' users';
+    renderList();
+  }catch(e){
+    if(e.status===403)throw e;
+    users=[];st.textContent='';$('#list').innerHTML='<p class="empty">Could not load users: '+esc(e.message)+'</p>';
+  }
+}
+function renderList(){
+  const L=$('#list');
+  if(!users.length){L.innerHTML='<p class="empty">No users found. Try the full email or the user ID.</p>';return}
+  L.innerHTML=users.map(u=>{
+    const open=u.uid===openUid;
+    return '<article class="u'+(open?' open':'')+'" data-uid="'+esc(u.uid)+'"><div class="uh">'
+    +'<div class="av">'+(u.photo?'<img alt="" referrerpolicy="no-referrer" src="'+esc(u.photo)+'">':esc((u.name||u.email||'?')[0].toUpperCase()))+'</div>'
+    +'<div class="ui"><b>'+esc(u.name||'(no name)')+'</b><span>'+esc(u.email||u.uid)+'</span></div>'
+    +'<div class="um"><span><span class="tag '+u.plan+'">'+PN[u.plan]+'</span></span><span>'+(u.plan==='free'?'No paid plan':u.planExpiresAt?'Until '+fmtDate(u.planExpiresAt):'No expiry')+'</span><span class="mono">'+rp(u.balance)+'</span></div>'
+    +'<button class="btn sm" type="button" data-manage aria-expanded="'+open+'">'+(open?'Close':'Manage')+'</button></div>'
+    +(open?panel(u):'')+'</article>';
+  }).join('');
+  $$('[data-manage]').forEach(b=>b.onclick=()=>{const id=b.closest('.u').dataset.uid;openUid=openUid===id?null:id;armed=false;form={plan:'premium',days:30,permanent:false};renderList()});
+  const u=users.find(x=>x.uid===openUid);if(u)wirePanel(u);
+}
+function panel(u){
+  const chips=[1,7,10,30,90].map(d=>'<label class="opt"><input type="radio" name="d" value="'+d+'"'+(!form.permanent&&form.days===d?' checked':'')+'><span>'+d+' day'+(d>1?'s':'')+'</span></label>').join('');
+  return '<div class="panel"><div class="pn-grid">'
+  +'<section class="fld"><span class="lbl">Plan</span><div class="seg three" role="radiogroup" aria-label="Plan">'
+  +[['premium','Premium','10,000 / day'],['vip','VIP','Unlimited'],['free','Free','Take plan back']].map(p=>'<label class="opt"><input type="radio" name="p" value="'+p[0]+'"'+(form.plan===p[0]?' checked':'')+'><span>'+p[1]+'<small>'+p[2]+'</small></span></label>').join('')+'</div>'
+  +'<div id="dur"'+(form.plan==='free'?' hidden':'')+'><span class="lbl">Duration</span><div class="chips" style="margin-bottom:8px">'+chips+'<input class="inp num" id="cd" type="number" min="1" max="3650" step="1" placeholder="Other days" aria-label="Custom number of days" value="'+(![1,7,10,30,90].includes(form.days)&&!form.permanent?form.days:'')+'"></div>'
+  +'<label class="chk"><input type="checkbox" id="perm"'+(form.permanent?' checked':'')+'> No expiry date (permanent)</label></div></section>'
+  +'<section class="fld"><label for="bd">Change balance (Rp, optional)</label><input class="inp num" id="bd" type="number" step="1000" placeholder="e.g. 10000, or -5000 to subtract" value="">'
+  +'<p class="note">Current balance: <b class="mono">'+rp(u.balance)+'</b>. Use this to confirm a top-up after payment.</p></section></div>'
+  +'<div class="sum" id="psum"></div><div class="row" style="margin-top:0"><button class="btn pri" id="apply" type="button">Save changes</button></div><p class="msg" id="pmsg" role="status"></p></div>';
+}
+function planDays(){return form.permanent?null:form.days}
+function wirePanel(u){
+  const sync=()=>{
+    form.plan=$('input[name=p]:checked').value;
+    form.permanent=$('#perm').checked;
+    const cd=$('#cd').value;
+    if(cd!==''){form.days=Math.floor(Number(cd));$$('input[name=d]').forEach(i=>i.checked=false)}
+    else{const d=$('input[name=d]:checked');if(d)form.days=+d.value}
+    $('#dur').hidden=form.plan==='free';armed=false;sum(u);
+  };
+  $$('input[name=p],input[name=d],#perm').forEach(i=>i.onchange=()=>{if(i.name==='d')$('#cd').value='';sync()});
+  $('#cd').oninput=sync;$('#bd').oninput=()=>{armed=false;sum(u)};
+  $('#apply').onclick=()=>apply(u);sum(u);
+}
+function delta(){const v=$('#bd').value.trim();return v===''?0:Number(v)}
+function valid(){
+  const d=delta();
+  if(!Number.isInteger(d))return 'Balance change must be a whole number.';
+  if(form.plan!=='free'&&!form.permanent&&(!Number.isInteger(form.days)||form.days<1||form.days>3650))return 'Days must be a whole number from 1 to 3650.';
+  return '';
+}
+function sum(u){
+  const s=$('#psum'),b=$('#apply'),err=valid(),d=delta();
+  let t;
+  if(form.plan==='free')t=u.plan==='free'?'Plan stays Free.':'<b>'+PN[u.plan]+'</b> is removed. '+esc(u.email)+' goes back to Free right away.';
+  else if(form.permanent)t='<b>'+PN[form.plan]+'</b> with no expiry date.'+(u.plan!==form.plan&&u.plan!=='free'?' <span style="color:var(--amber)">Replaces the current '+PN[u.plan]+' plan.</span>':'');
+  else{
+    const same=u.plan===form.plan&&u.planExpiresAt;
+    const start=same?u.planExpiresAt:Date.now(),end=start+form.days*86400000;
+    t='<b>'+PN[form.plan]+'</b> for '+form.days+' day'+(form.days>1?'s':'')+', until <b>'+fmtDate(end)+'</b> (GMT+7). '
+     +(same?'Added on top of the current end date.':u.plan!=='free'&&u.plan!==form.plan?'<span style="color:var(--amber)">Replaces the current '+PN[u.plan]+' plan; its remaining time is not carried over.</span>':'Starts right away.');
+  }
+  if(d)t+=' Balance '+(d>0?'+':'−')+rp(Math.abs(d))+' → <b>'+rp(u.balance+d)+'</b>.';
+  if(d&&u.balance+d<0)t+=' <span style="color:var(--warn)">Balance cannot go below Rp0.</span>';
+  s.innerHTML=err?'<span style="color:var(--warn)">'+esc(err)+'</span>':t;
+  b.disabled=!!err||(d&&u.balance+d<0)||(form.plan==='free'&&u.plan==='free'&&!d);
+  b.textContent=armed?'Confirm':'Save changes';
+}
+async function apply(u){
+  const b=$('#apply'),msg=$('#pmsg');
+  if(!armed){armed=true;sum(u);clearTimeout(armT);armT=setTimeout(()=>{armed=false;if($('#apply'))sum(u)},4000);return}
+  armed=false;clearTimeout(armT);b.disabled=true;b.textContent='Saving…';msg.className='msg';msg.textContent='';
+  const body={uid:u.uid},d=delta();
+  if(!(form.plan==='free'&&u.plan==='free')){body.plan=form.plan;if(form.plan!=='free'){if(form.permanent)body.permanent=true;else body.days=form.days}}
+  if(d)body.balanceDelta=d;
+  try{
+    const {user}=await A.apiFetch('/api/admin-grant',{method:'POST',body});
+    users=users.map(x=>x.uid===user.uid?user:x);
+    renderList();
+    const m=$('#pmsg');if(m){m.className='msg ok';m.textContent='Saved. The new plan is active now.'}
+  }catch(e){msg.className='msg er';msg.textContent=e.message;sum(u)}
+}
+async function boot(){
+  try{
+    A=await import('/auth.js');
+    const user=await A.authReady;
+    if(!user){location.replace('/login?next=/admin');return}
+    A.onUser(u=>{if(!u&&!leaving)location.replace('/login?next=/admin')});
+    const so=$('#signout');so.hidden=false;so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')};
+    shell();
+    await load({q:'',filter:'paid'});
+  }catch(e){
+    const denied=e&&e.status===403;
+    $('#main').innerHTML='<h1>'+(denied?'No admin access':'Could not load the admin page')+'</h1><p class="lead">'+(denied?'This Google account is not on the admin list. Add its email to ADMIN_EMAILS in your Vercel environment variables, then redeploy.':esc((e&&e.message)||'Unknown error'))+'</p><div class="row"><a class="btn" href="/profile">Back to profile</a>'+(denied?'':'<button class="btn pri" type="button" onclick="location.reload()">Try again</button>')+'</div>';
+    if(denied){const so=$('#signout');so.hidden=false;so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')}}
+  }
+}
+boot();
+</script>
+</body>
+</html>

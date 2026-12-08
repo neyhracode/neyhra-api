@@ -1,7 +1,7 @@
 # NeyhraAPI di Vercel (Firebase + Upstash)
 
 ```
-public/            situs statis: index, docs, login, profile, 404, auth.js, firebase-config.js
+public/            situs statis: index, docs, login, profile, admin, 404, auth.js, firebase-config.js
 api/[...slug].js   satu serverless function untuk semua /api/* (endpoint: /api/<kategori>/<nama> atau /api/<kategori>/<sumber>/<nama>)
 lib/               kode server (Firebase Admin, Redis, rate limit)
 lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...), terbaca otomatis oleh lib/registry.js
@@ -45,17 +45,23 @@ Domain: Settings -> Domains -> tambahkan `api.neyhraplayground.my.id`.
 
 Cara lain: `npm i -g vercel` lalu `vercel` di folder ini.
 
-## Mengubah plan / saldo (manual, sampai ada halaman admin)
-Firebase Console -> Firestore -> `users/{uid}`:
-- `plan`: `free` | `premium` | `vip`
-- `planExpiresAt`: epoch milidetik kapan plan habis (contoh: `1767225600000`). Kosong = tidak kedaluwarsa.
-- `balance`: saldo dalam Rupiah.
-Perubahan plan terbaca maksimal 60 detik kemudian (cache Redis).
+## Halaman /admin (kasih Premium / VIP)
+Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).
+Klik **Manage**: pilih plan (Premium / VIP / Free untuk mencabut), durasi (1, 7, 10, 30, 90 hari, jumlah hari bebas, atau tanpa kedaluwarsa),
+dan opsional ubah saldo (angka negatif = kurangi). Tombol simpan butuh dua klik (Save changes -> Confirm). Plan baru langsung berlaku (cache Redis plan dibuang).
+- Plan yang sama dan masih aktif: durasi ditambahkan dari tanggal habis. Plan berbeda atau sudah habis: mulai dari sekarang (sama seperti pembelian di /profile).
+- Siapa yang boleh jadi admin: isi env `ADMIN_EMAILS` di Vercel (email Google, pisah koma, contoh `kamu@gmail.com,temen@gmail.com`), lalu redeploy.
+  Opsional `ADMIN_UIDS` (uid Firebase, pisah koma). Kalau keduanya kosong, tidak ada yang bisa masuk /admin.
+- Semua perubahan dicatat di Firestore koleksi `adminLogs` (siapa, ke siapa, sebelum, sesudah).
+- API key user tidak pernah dikirim ke halaman admin.
+- Endpoint: `GET /api/admin-users?q=&filter=paid` dan `POST /api/admin-grant {uid, plan, days, permanent, balanceDelta}` (token login Firebase, hanya admin).
+
+Cara manual lewat Firebase Console tetap bisa: `users/{uid}` -> `plan` (`free` | `premium` | `vip`), `planExpiresAt` (epoch ms, kosong = tidak kedaluwarsa), `balance` (Rupiah).
 
 ## Halaman /profile
 Plan aktif + sisa kuota, saldo, tombol top-up (WhatsApp/Telegram), beli plan pakai saldo (1 hari / 10 hari / 1 bulan), riwayat order.
 Harga ada di `lib/plans.js` (`prices`), **ubah sesuai harga aslimu**. Beli plan yang sama = diperpanjang dari tanggal habis;
-beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo masih manual lewat Firestore (`balance`).
+beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo dikonfirmasi lewat halaman /admin (kolom Change balance).
 
 ## Menambah endpoint baru
 Buat SATU file di `lib/endpoints/` (path = `/api/<kategori>/<nama file>`, mis. category `General` + `hello.js` -> `GET /api/general/hello`). Selesai:

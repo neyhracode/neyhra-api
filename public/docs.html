@@ -272,7 +272,7 @@ const fieldHTML=(e,i,p)=>{const id='f'+i+p.n,lbl='<label for="'+id+'">'+esc(p.n)
   if(Array.isArray(p.opts))return '<div class="f">'+lbl+'<select id="'+id+'" data-p="'+p.n+'">'+p.opts.map(o=>'<option value="'+esc(o)+'"'+(String(o)===String(p.ph)?' selected':'')+'>'+esc(o)+((p.lock||[]).includes(o)?' (NSFW, Premium)':'')+'</option>').join('')+'</select></div>';
   if(p.t==='file')return '<div class="f">'+lbl+'<input id="'+id+'" type="file" data-p="'+p.n+'"'+(p.accept?' accept="'+esc(p.accept)+'"':'')+'>'+(p.ph?'<p class="hint" style="margin-top:4px">'+esc(p.ph)+'</p>':'')+'</div>';
   return '<div class="f">'+lbl+'<input id="'+id+'" data-p="'+p.n+'" placeholder="'+esc(p.ph||'')+'" autocomplete="off"></div>';};
-const fieldsFor=e=>e.image?'<h3>Response</h3><p class="hint">Mengembalikan gambar langsung (image/jpeg atau image/png), bukan JSON.</p>':'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
+const fieldsFor=e=>e.image?'<h3>Response</h3><p class="hint">Mengembalikan gambar langsung (image/jpeg, image/png, atau image/gif), bukan JSON.</p>':'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
 /* category view */
 function category(c){
   return '<div class="view"><h1>'+esc(c.name)+'</h1><p class="lead">'+c.eps.length+' endpoint'+(c.eps.length>1?'s':'')+'. Open one, fill the fields, and press Execute. Requests are real and count against your quota.</p>'
@@ -366,7 +366,7 @@ $('#main').addEventListener('click',async e=>{
   const init={method:def.m,headers:{[HDR]:ME.key}};
   if(Object.keys(bd).length){init.headers['Content-Type']='application/json';init.body=JSON.stringify(bd)}
   let code,body=null,remaining=null,img=null,imgExt='jpg',previewUrl=null;
-  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const ct=r.headers.get('Content-Type')||'';if(ct.startsWith('image/')){const bl=await r.blob();img=URL.createObjectURL(bl);imgExt=ct.includes('png')?'png':'jpg';body='['+ct+' · '+Math.round(bl.size/1024)+' KB]'}else{const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}if(body&&typeof body==='object'&&typeof body.result?.url==='string'&&/\.(jpe?g|png|webp|gif)(\?|$)/i.test(body.result.url))previewUrl=body.result.url}}
+  try{const r=await fetch(url,init);code=String(r.status);remaining=r.headers.get('X-RateLimit-Remaining');const ct=r.headers.get('Content-Type')||'';if(ct.startsWith('image/')){const bl=await r.blob();img=URL.createObjectURL(bl);imgExt=ct.includes('png')?'png':ct.includes('gif')?'gif':'jpg';body='['+ct+' · '+Math.round(bl.size/1024)+' KB]'}else{const t=await r.text();try{body=t?JSON.parse(t):null}catch(_){body=t}if(body&&typeof body==='object'&&typeof body.result?.url==='string'&&/\.(jpe?g|png|webp|gif)(\?|$)/i.test(body.result.url))previewUrl=body.result.url}}
   catch(err){code='0';body={error:'Network error',message:'Could not reach the server.'}}
   const took=Math.round(performance.now()-t0);
   if(remaining&&/^\d+$/.test(remaining)){ME.left=+remaining;stats()}

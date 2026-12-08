@@ -63,6 +63,9 @@ User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memot
 - Endpoint yang punya pilihan versi hanya mengembalikan yang diminta. `pinterest` (`variant`) memberi `id`, `pinUrl`, `image`; `tiktok/video` (`quality`) tidak lagi menyertakan `downloads` semua kualitas; `tiktok/thumbnail` (`variant`) tidak lagi menyertakan `urls`. Tambah `full=true` untuk respons lengkap seperti dulu.
 - Semua endpoint JSON bisa dipangkas dengan `fields=a,b.c`, mis. `/api/search/pinterest?q=furina&fields=image.url`. Path dicocokkan dari ujung (`id` mengenai `results[].id`), array dilewati otomatis, `status` selalu ada. `fields` tidak dikirim ke endpoint dan tidak berlaku untuk respons gambar/file.
 
+## Ugoira jadi GIF
+`GET /api/downloader/pixiv/ugoira-gif?id=<id atau link>&size=360` (size 120-480) mengembalikan satu file GIF animasi, dirakit dari zip ugoira ringan 600x600 dengan delay asli tiap frame. Tanpa dependency baru (zip lewat `node:zlib`, decode/resize lewat `@napi-rs/canvas`, GIF ditulis sendiri di `lib/endpoints/_gif.js`). Batas respons Vercel ~4,5 MB, jadi kalau hasil lebih dari 4,4 MB otomatis dikecilkan (ukuran + toleransi warna, lalu jumlah frame dijarangkan, durasi total tetap). Masih tidak muat -> 413. Tidak ada cache, jadi dirakit ulang tiap request.
+
 ## Halaman /admin (kasih Premium / VIP)
 Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).
 Klik **Manage**: pilih plan (Premium / VIP / Free untuk mencabut), durasi (1, 7, 10, 30, 90 hari, jumlah hari bebas, atau tanpa kedaluwarsa),

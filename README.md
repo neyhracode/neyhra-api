@@ -86,6 +86,7 @@ Semua pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 42
 `GET /maker/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file asli `lib/assets/canvas-tulis.js`).
 `GET /maker/memeKetagihan?title=<judul>&desc=<deskripsi>&format=jpg|png`, `GET /maker/quoteTimothy?title=<judul>&desc=<deskripsi>&format=jpg|png`,
 `GET /maker/fakeCh?profile=<url foto>&name=<nama>&followers=<n>&description=<teks>&created=dd-mm-yyyy&reached=<n>&clean=<n>` (semua kategori Maker, respons GAMBAR langsung; aset di `lib/assets/canvas-memeKetagihan.js`, `canvas-kataTimothy.js`, `canvas-fakeCh.js`; `profile` hanya menerima URL http/https publik, maks 5 MB).
+`GET /search/pinterest?q=<kata kunci>&count=1-50&variant=orig|736x|474x|236x` (kategori Search, cari pin Pinterest, video dilewati, hasil diacak; logika scraper di `lib/endpoints/_pinterest.js`).
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

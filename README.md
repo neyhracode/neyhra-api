@@ -161,3 +161,6 @@ Gambar OG dinamis: `GET /og.png` (rewrite ke `/api/og`, dirender `lib/og.js`, ju
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).
+
+## Tools: Scan AI Slop (scanslop)
+`GET /api/tools/scanslop?url=<link website>` (kategori Tools, via sniffslop.com, by yuor; logika di `lib/endpoints/scanslop.js`, tanpa dependency baru, scraper asli memakai `axios` diganti `fetch`). Mengecek apakah sebuah website tampak buatan AI. `url` wajib http/https; bentuk respons upstream diteruskan apa adanya di `result`. Batas waktu ~52 detik (scraper asli 120 detik, tidak muat di `maxDuration: 60`): upstream sibuk -> 429, website tidak bisa di-scan -> 400, timeout/jaringan -> 504, lainnya -> 502.

@@ -59,6 +59,10 @@ Endpoint bisa dibatasi untuk Premium/VIP langsung di file endpoint-nya (`lib/end
 
 User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Aturannya: yang butuh cookie di server khusus Premium/VIP, yang tidak butuh cookie tetap bebas untuk Free. Terpasang di `pixiv/bookmarks`, `pixiv/following`, `pixiv/followers`, `grok` (seluruh endpoint), serta `pixiv/search` & `pixiv/discovery` (`mode=r18`) dan `pixiv/ranking` (`*_r18`, `r18g`).
 
+## Respons ringkas (`full` dan `fields`)
+- Endpoint yang punya pilihan versi hanya mengembalikan yang diminta. `pinterest` (`variant`) memberi `id`, `pinUrl`, `image`; `tiktok/video` (`quality`) tidak lagi menyertakan `downloads` semua kualitas; `tiktok/thumbnail` (`variant`) tidak lagi menyertakan `urls`. Tambah `full=true` untuk respons lengkap seperti dulu.
+- Semua endpoint JSON bisa dipangkas dengan `fields=a,b.c`, mis. `/api/search/pinterest?q=furina&fields=image.url`. Path dicocokkan dari ujung (`id` mengenai `results[].id`), array dilewati otomatis, `status` selalu ada. `fields` tidak dikirim ke endpoint dan tidak berlaku untuk respons gambar/file.
+
 ## Halaman /admin (kasih Premium / VIP)
 Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).
 Klik **Manage**: pilih plan (Premium / VIP / Free untuk mencabut), durasi (1, 7, 10, 30, 90 hari, jumlah hari bebas, atau tanpa kedaluwarsa),

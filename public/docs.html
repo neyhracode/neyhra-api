@@ -170,6 +170,36 @@ pre{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-
 @media (max-width:560px){.p{white-space:normal;word-break:break-all;flex:1 1 0;min-width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}.dot.off{background:var(--warn)}.dot.off::after{display:none}
+
+/* ---- mobile fixes ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+header{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px)}
+.acct{display:none}
+@media (max-width:860px){
+  /* 16px stops iOS Safari from zooming the page when a field is focused */
+  input,select,textarea,.srch{font-size:16px!important}
+  body{overflow-x:clip}
+  /* drawer covers the full screen height, so the page behind it no longer shows through */
+  .side{height:calc(100vh - 61px);height:calc(100dvh - 61px);overscroll-behavior:contain}
+}
+@media (max-width:560px){
+  /* header row was 485px wide: Profile, Home and Sign out now live in the menu */
+  header .nav>a.btn,header #signout{display:none}
+  .nav{gap:8px}
+  .logo{min-width:0}
+  .logo span{white-space:nowrap}
+  .acct{display:block;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+  .acct .sl{min-height:44px;font-size:15px}
+  .acct button.sl{color:var(--warn)}
+  /* two-column stat cards: smaller value text so "Online · 12 ms" and "Rp25.000" are not cut off */
+  .st{padding:12px 14px 14px}
+  .st b{font-size:clamp(13px,3.9vw,18px)}
+  /* API key: field gets its own full-width row, buttons share the row below */
+  .keyrow{flex-wrap:wrap}
+  .keyrow .key{flex:1 1 100%;height:44px}
+  .keyrow .btn{flex:1 1 0}
+  .keyrow .ibtn{flex:none}
+}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('neyhra-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
@@ -183,7 +213,7 @@ pre{background:var(--sunken);border:1px solid var(--line);border-radius:var(--r-
 </div></header>
 
 <div class="shell">
-  <nav class="side boot" id="side" aria-label="Docs"><input class="srch" id="q" type="search" placeholder="Search endpoints (Ctrl K)" aria-label="Search endpoints" autocomplete="off"><div id="sl"></div></nav>
+  <nav class="side boot" id="side" aria-label="Docs"><input class="srch" id="q" type="search" placeholder="Search endpoints (Ctrl K)" aria-label="Search endpoints" autocomplete="off"><div id="sl"></div><div class="acct"><a class="sl" href="/profile">Profile</a><a class="sl" href="/">Home</a><button class="sl" id="signout2" type="button" hidden>Sign out</button></div></nav>
   <main class="content" id="main" tabindex="-1"><p class="empty">Loading…</p></main>
 </div>
 
@@ -395,7 +425,7 @@ async function boot(){
     CATS=await (await fetch('/api/catalog')).json();
     CATS.sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));CATS.forEach(c=>c.eps.sort((a,b)=>a.path.localeCompare(b.path,'en',{sensitivity:'base'})));
     await refreshMe();
-    const so=$('#signout');so.hidden=false;
+    const so=$('#signout');so.hidden=false;const so2=$('#signout2');so2.hidden=false;so2.onclick=()=>so.click();
     so.onclick=async()=>{leaving=true;await A.signOut();location.replace('/')};
   }catch(e){
     $('#main').innerHTML='<div class="view"><h1>Could not load your account</h1><p class="lead">'+esc(e.message||'Unknown error')+'</p><p style="margin-top:16px"><button class="btn pri" type="button" onclick="location.reload()">Try again</button></p></div>';

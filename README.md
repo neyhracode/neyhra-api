@@ -2,10 +2,10 @@
 
 ```
 public/            situs statis: index, docs, login, profile, 404, auth.js, firebase-config.js
-api/[...slug].js   satu serverless function untuk semua /api/* dan endpoint /<kategori>/<nama>
+api/[...slug].js   satu serverless function untuk semua /api/* (endpoint: /api/<kategori>/<nama> atau /api/<kategori>/<sumber>/<nama>)
 lib/               kode server (Firebase Admin, Redis, rate limit)
 lib/endpoints/     SATU FILE PER ENDPOINT (ping.js, ytpost.js, ...), terbaca otomatis oleh lib/registry.js
-vercel.json        cleanUrls (/docs, /login) + rewrite /:kategori/:nama -> /api/:kategori/:nama
+vercel.json        cleanUrls (/docs, /login) + rewrite /api/:kategori/:nama (dan /api/:kategori/:sumber/:nama) -> /api/gw?k=...
 firestore.rules    kunci Firestore: browser tidak boleh akses langsung
 ```
 
@@ -58,7 +58,7 @@ Harga ada di `lib/plans.js` (`prices`), **ubah sesuai harga aslimu**. Beli plan 
 beli plan lain = langsung ganti, sisa waktu plan lama tidak dibawa. Top-up saldo masih manual lewat Firestore (`balance`).
 
 ## Menambah endpoint baru
-Buat SATU file di `lib/endpoints/` (path = `/<kategori>/<nama file>`, mis. category `General` + `hello.js` -> `GET /general/hello`). Selesai:
+Buat SATU file di `lib/endpoints/` (path = `/api/<kategori>/<nama file>`, mis. category `General` + `hello.js` -> `GET /api/general/hello`). Selesai:
 daftar endpoint dan docs terbaca otomatis (docs mengambilnya dari `GET /api/catalog`).
 
 ```js
@@ -80,18 +80,18 @@ Auth dan kuota otomatis. File berawalan `_` tidak dianggap endpoint. File yang r
 Kalau endpoint butuh paket npm baru, tambahkan juga `import 'nama-paket';` di `lib/registry.js` supaya ikut dibundel Vercel.
 
 ## Endpoint
-Semua pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 429.
-`GET /general/ping` (cek key, tidak memotong kuota), `GET /downloader/ytpost?url=<link post atau id>&max_width=0`
+Semua endpoint ada di bawah `/api/<kategori>/<endpoint>` dan pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 429.
+`GET /api/general/ping` (cek key, tidak memotong kuota), `GET /api/downloader/ytpost?url=<link post atau id>&max_width=0`
 (URL gambar full-res dari YouTube Community Post, kategori Downloader).
-`GET /maker/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file asli `lib/assets/canvas-tulis.js`).
-`GET /maker/memeKetagihan?title=<judul>&desc=<deskripsi>&format=jpg|png`, `GET /maker/quoteTimothy?title=<judul>&desc=<deskripsi>&format=jpg|png`,
-`GET /maker/fakeCh?profile=<url foto>&name=<nama>&followers=<n>&description=<teks>&created=dd-mm-yyyy&reached=<n>&clean=<n>` (semua kategori Maker, respons GAMBAR langsung; aset di `lib/assets/canvas-memeKetagihan.js`, `canvas-kataTimothy.js`, `canvas-fakeCh.js`; `profile` hanya menerima URL http/https publik, maks 5 MB).
-`GET /search/pinterest?q=<kata kunci>&count=1-50&variant=orig|736x|474x|236x` (kategori Search, cari pin Pinterest, video dilewati, hasil diacak; logika scraper di `lib/endpoints/_pinterest.js`).
-`GET /stalk/stalkml?id=<user id>&zone=<zone id>` (kategori Stalk, nickname dan negara akun Mobile Legends; mengecek 3 provider publik paralel; logika di `lib/endpoints/_stalkml.js`).
-`GET /downloader/aio?url=<link>` (kategori Downloader, daftar link unduhan video/audio/foto dari banyak platform via vidssave.com; logika di `lib/endpoints/_aio.js`).
-`POST /ai/editimg` (kategori AI, edit foto dengan AI dari prompt: `url` atau upload `image`, `prompt`, `model` flux_kontext|nano_banana, `ratio`; 1 gambar = edit, 2-5 = fusion; logika di `lib/endpoints/_editimg.js`). Tidak ada proxy publik bawaan: isi env `UNWATERMARK_PROXIES` (pisah koma) untuk rotasi proxy dan `UNWATERMARK_TOKEN` untuk model berbayar. `vercel.json` memberi function `maxDuration: 60` karena proses edit bisa 10-40 detik.
-`GET /manga/shinigami/<aksi>` (kategori Manga, scraper Shinigami, path 3 segmen lewat rewrite `/:category/:source/:name` di `vercel.json`; logika di `lib/endpoints/_shinigami.js`). Aksi: `list` (filter lengkap), `latest`, `top?filter=daily|weekly|all_time`, `recommend?format=manga|manhwa|manhua`, `recommendation-lists`, `search?q=`, `taxonomy?type=genre`, `detail?id=<uuid manga>`, `chapters?id=<uuid manga>`, `download?id=<uuid chapter>` (URL gambar tiap halaman), `comments?id=<uuid>`, `full?id=<uuid manga>&chapters=20&images=false`.
-`GET /search/tiktok/<aksi>`, `GET /stalk/tiktok/<aksi>`, `GET /downloader/tiktok/<aksi>` (scraper TikTok, path 3 segmen lewat rewrite `/:category/:source/:name` di `vercel.json`; logika di `lib/endpoints/_tiktok.js`, engine tikwm.com + cadangan halaman web TikTok). Search: `top`, `users`, `videos`, `photos` (`q=`), `feed?region=ID`. Stalk: `user?username=`, `videos`, `reposts`, `loved` (video yang di-like, hanya kalau akun membukanya), `comment?url=`, `video?url=`, `music?url=`. Downloader: `video?url=&quality=hd|sd|watermarked`, `music`, `images` (postingan foto), `thumbnail?variant=static|origin|dynamic&file=true`, `avatar?input=<username atau link>&file=true` (`file=true` = respons gambar langsung, maks 4 MB). Link video, foto, musik, dan link pendek (vm/vt.tiktok.com) diterima; host selain tiktok.com ditolak. Video/audio dikirim sebagai link unduhan, bukan file, karena batas respons Vercel ~4.5 MB.
+`GET /api/maker/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file asli `lib/assets/canvas-tulis.js`).
+`GET /api/maker/memeKetagihan?title=<judul>&desc=<deskripsi>&format=jpg|png`, `GET /api/maker/quoteTimothy?title=<judul>&desc=<deskripsi>&format=jpg|png`,
+`GET /api/maker/fakeCh?profile=<url foto>&name=<nama>&followers=<n>&description=<teks>&created=dd-mm-yyyy&reached=<n>&clean=<n>` (semua kategori Maker, respons GAMBAR langsung; aset di `lib/assets/canvas-memeKetagihan.js`, `canvas-kataTimothy.js`, `canvas-fakeCh.js`; `profile` hanya menerima URL http/https publik, maks 5 MB).
+`GET /api/search/pinterest?q=<kata kunci>&count=1-50&variant=orig|736x|474x|236x` (kategori Search, cari pin Pinterest, video dilewati, hasil diacak; logika scraper di `lib/endpoints/_pinterest.js`).
+`GET /api/stalk/stalkml?id=<user id>&zone=<zone id>` (kategori Stalk, nickname dan negara akun Mobile Legends; mengecek 3 provider publik paralel; logika di `lib/endpoints/_stalkml.js`).
+`GET /api/downloader/aio?url=<link>` (kategori Downloader, daftar link unduhan video/audio/foto dari banyak platform via vidssave.com; logika di `lib/endpoints/_aio.js`).
+`POST /api/ai/editimg` (kategori AI, edit foto dengan AI dari prompt: `url` atau upload `image`, `prompt`, `model` flux_kontext|nano_banana, `ratio`; 1 gambar = edit, 2-5 = fusion; logika di `lib/endpoints/_editimg.js`). Tidak ada proxy publik bawaan: isi env `UNWATERMARK_PROXIES` (pisah koma) untuk rotasi proxy dan `UNWATERMARK_TOKEN` untuk model berbayar. `vercel.json` memberi function `maxDuration: 60` karena proses edit bisa 10-40 detik.
+`GET /api/manga/shinigami/<aksi>` (kategori Manga, scraper Shinigami, path 3 segmen lewat rewrite `/api/:category/:source/:name` di `vercel.json`; logika di `lib/endpoints/_shinigami.js`). Aksi: `list` (filter lengkap), `latest`, `top?filter=daily|weekly|all_time`, `recommend?format=manga|manhwa|manhua`, `recommendation-lists`, `search?q=`, `taxonomy?type=genre`, `detail?id=<uuid manga>`, `chapters?id=<uuid manga>`, `download?id=<uuid chapter>` (URL gambar tiap halaman), `comments?id=<uuid>`, `full?id=<uuid manga>&chapters=20&images=false`.
+`GET /api/search/tiktok/<aksi>`, `GET /api/stalk/tiktok/<aksi>`, `GET /api/downloader/tiktok/<aksi>` (scraper TikTok, path 3 segmen lewat rewrite `/api/:category/:source/:name` di `vercel.json`; logika di `lib/endpoints/_tiktok.js`, engine tikwm.com + cadangan halaman web TikTok). Search: `top`, `users`, `videos`, `photos` (`q=`), `feed?region=ID`. Stalk: `user?username=`, `videos`, `reposts`, `loved` (video yang di-like, hanya kalau akun membukanya), `comment?url=`, `video?url=`, `music?url=`. Downloader: `video?url=&quality=hd|sd|watermarked`, `music`, `images?url=&file=true&index=1` (postingan foto), `thumbnail?variant=static|origin|dynamic&file=true`, `avatar?input=<username atau link>&file=true` (`file=true` = respons gambar langsung, maks 4 MB, lebih besar -> 413; hanya TikTok, Shinigami tetap JSON). Link video, foto, musik, dan link pendek (vm/vt.tiktok.com) diterima; host selain tiktok.com ditolak. Video/audio dikirim sebagai link unduhan, bukan file, karena batas respons Vercel ~4.5 MB.
 Gambar OG dinamis: `GET /og.png` (rewrite ke `/api/og`, dirender `lib/og.js`, jumlah endpoint diambil dari registry; font di `lib/assets/fonts/`). Kalau render gagal, redirect ke `public/og-static.png`.
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.

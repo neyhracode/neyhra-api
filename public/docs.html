@@ -195,7 +195,7 @@ let CATS=[]; /* diisi dari /api/catalog (lihat lib/endpoints.js) */
 const pin=(d,p)=>p.in||(d.m==='GET'?'query':'body');
 const CD={'200':['ok','OK','The request worked.'],'201':['ok','Created','The resource was created.'],
   '400':['er','Bad Request','A parameter is missing or invalid.'],'401':['wn','Unauthorized','The X-API-Key header is missing or the key is invalid.'],'501':['er','Not Implemented','This endpoint is not available yet.'],'502':['er','Bad Gateway','The upstream site could not be reached or read.'],'404':['er','Not Found','No resource matches that id.'],'405':['er','Method Not Allowed','This endpoint does not accept that HTTP method.'],
-  '429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT+7 (WIB).'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.'],
+  '413':['er','Payload Too Large','The file is bigger than 4 MB. Use the link instead.'],'429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT+7 (WIB).'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.'],
   '504':['er','Gateway Timeout','The upstream service took too long to answer. Try again.']};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

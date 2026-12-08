@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     // Account routes are single-segment (me-key) so they never depend on nested routing; me/key still works too.
     if (/^me-(key|purchase|orders)$/.test(path)) path = path.replace('me-', 'me/');
 
-    // Endpoint publik /<kategori>/<nama> dikirim vercel.json ke /api/gw?k=<kategori>/<nama>
+    // Endpoint publik /api/<kategori>/<nama> dikirim vercel.json ke /api/gw?k=<kategori>/<nama>
     // (satu segmen, tidak bergantung pada nested routing). k dibuang supaya tidak ikut jadi query endpoint.
     const k = url.searchParams.get('k');
     if (path === 'gw') {

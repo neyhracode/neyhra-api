@@ -64,10 +64,10 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .navbar{display:flex;align-items:center;gap:24px;height:60px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
 .logo-ico{width:30px;height:30px;display:block;flex:none;overflow:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
-.logo-ico rect{transition:stroke .25s ease,fill .25s ease}
-.logo-ico .bl,.logo-ico .br{transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
-.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px rgba(124,58,237,.3))}
-.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:#7C3AED}
+.logo-ico rect{fill:var(--surface);stroke:var(--line-2);transition:stroke .25s ease,fill .25s ease}
+.logo-ico .bl,.logo-ico .br{stroke:var(--accent);transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
+.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent))}
+.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:var(--accent);fill:var(--accent-soft)}
 .logo:hover .logo-ico .bl,.logo:focus-visible .logo-ico .bl{transform:translateX(-2.6px)}
 .logo:hover .logo-ico .br,.logo:focus-visible .logo-ico .br{transform:translateX(2.6px)}
 .logo:active .logo-ico{transform:scale(.95)}
@@ -399,12 +399,12 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
         </div>
 
         <aside class="panel intro" style="--d:3" aria-label="Daily quota clock">
-          <div class="panel-head"><span>Daily quota</span><span>UTC <b id="clock">--:--:--</b></span></div>
+          <div class="panel-head"><span>Daily quota</span><span>GMT+7 <b id="clock">--:--:--</b></span></div>
           <div class="clock">
             <div class="clock-label">Every plan resets in</div>
             <div class="clock-value" id="reset" aria-live="off">--:--:--</div>
             <div class="day">
-              <div class="day-bar" role="img" id="dayBar" aria-label="Share of the UTC day elapsed"><i></i></div>
+              <div class="day-bar" role="img" id="dayBar" aria-label="Share of the GMT+7 day elapsed"><i></i></div>
               <div class="day-ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
             </div>
           </div>
@@ -415,7 +415,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
           </div>
           <div class="rows">
             <div class="row"><span><span class="code c200">200</span>Within quota</span><small>JSON response</small></div>
-            <div class="row"><span><span class="code c429">429</span>Limit reached</span><small>until 00:00 GMT</small></div>
+            <div class="row"><span><span class="code c429">429</span>Limit reached</span><small>until 00:00 GMT+7</small></div>
           </div>
         </aside>
       </div>
@@ -446,7 +446,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
         <li><div class="feat-n">01</div><h3>Sign in with Google</h3><p>No separate password. Google sign-in only shares your name, email, and profile picture.</p></li>
         <li><div class="feat-n">02</div><h3>Create an API key</h3><p>Generate keys from your dashboard and revoke one the moment it leaks. Custom keys come with Premium and VIP.</p></li>
         <li><div class="feat-n">03</div><h3>Call REST, get JSON</h3><p>Plain HTTP endpoints you can call from a bot, a web app, or an automation workflow.</p></li>
-        <li><div class="feat-n">04</div><h3>Quotas reset at 00:00 GMT</h3><p>Over the limit you get <code>429 Too Many Requests</code> until the reset, or until you upgrade.</p></li>
+        <li><div class="feat-n">04</div><h3>Quotas reset at 00:00 GMT+7 (WIB)</h3><p>Over the limit you get <code>429 Too Many Requests</code> until the reset, or until you upgrade.</p></li>
         <li><div class="feat-n">05</div><h3>Pay for the days you need</h3><p>Paid plans run for 1 day, 10 days, or a month. Pay from your balance, QRIS, or bank transfer.</p></li>
         <li><div class="feat-n">06</div><h3>Request bodies are not stored</h3><p>We log status codes and request counts, never the content you send or receive. See the <a href="#privacy">Privacy Policy</a>.</p></li>
       </ul>
@@ -521,7 +521,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I switch between plans at any time?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes. Head to your Profile page to upgrade or downgrade whenever you like. Your new plan starts as soon as the payment is confirmed.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>How do I pay?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Pay with your account balance, or message <a href="https://t.me/nandaicikiwir" target="_blank" rel="noopener">t.me/nandaicikiwir</a> for manual QRIS or bank transfer.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I pay for a few days instead of a full month?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes. Plans are not locked to a month. Choose 1 day, 10 days, or a full month and pay only for the time you need.</p></div></div></div>
-        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What happens if I hit my daily request limit?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>You get a 429 status code (Too Many Requests) until your quota resets at 00:00 GMT. If you need more room right away, upgrade to a higher plan.</p></div></div></div>
+        <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What happens if I hit my daily request limit?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>You get a 429 status code (Too Many Requests) until your quota resets at 00:00 GMT+7 (WIB). If you need more room right away, upgrade to a higher plan.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I get a refund if I cancel?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Unused balance stays in your account and can be used at any time. For full details, read the <a href="#terms">Terms of Service</a>.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>What data does NeyhraAPI keep?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Your Google profile basics, API key records, request counts, technical logs, and billing records. Not the content of your API calls. The <a href="#privacy">Privacy Policy</a> lists everything.</p></div></div></div>
         <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span>Can I use NeyhraAPI for commercial projects?</span><span class="faq-icon" aria-hidden="true"></span></button><div class="faq-a"><div><p>Yes, as long as your usage stays within your plan's limits and follows the <a href="#terms">Terms of Service</a>.</p></div></div></div>
@@ -567,7 +567,7 @@ header,.panel,.status,.plans,footer,.icon-btn,.btn-line{transition:background-co
                 <li><strong>Premium (Rp10,000/month):</strong> 10,000 requests per day, access to basic endpoints, custom API keys, priority support.</li>
                 <li><strong>VIP (Rp20,000/month):</strong> unlimited requests, access to basic endpoints, custom API keys, priority support.</li>
               </ul>
-              <p>Daily request limits reset automatically at 00:00 GMT. Once you reach your limit, requests return a 429 (Too Many Requests) response until the reset, or until you upgrade to a higher plan. Prices are shown in Indonesian Rupiah and may change over time. The price you see at the time of purchase is the price you pay.</p>
+              <p>Daily request limits reset automatically at 00:00 GMT+7 (WIB). Once you reach your limit, requests return a 429 (Too Many Requests) response until the reset, or until you upgrade to a higher plan. Prices are shown in Indonesian Rupiah and may change over time. The price you see at the time of purchase is the price you pay.</p>
             </div>
 
             <div class="legal-section">
@@ -864,11 +864,11 @@ sheet.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))setMenu(false,true)});
 matchMedia('(min-width: 900px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
 
-/* UTC clock + quota reset countdown (quotas reset at 00:00 GMT) */
+/* GMT+7 (WIB) clock + quota reset countdown (quotas reset at 00:00 GMT+7) */
 const p2=n=>String(n).padStart(2,'0');
 const dayFill=$('#dayBar i');
 function tick(){
-  const d=new Date(),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds(),left=86400-s;
+  const d=new Date(Date.now()+7*3600000),s=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds(),left=86400-s;
   $('#clock').textContent=p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+':'+p2(d.getUTCSeconds());
   $('#reset').textContent=p2(Math.floor(left/3600)%24)+':'+p2(Math.floor(left/60)%60)+':'+p2(left%60);
   dayFill.style.setProperty('--p',(s/864).toFixed(2)+'%');

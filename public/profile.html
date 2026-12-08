@@ -26,10 +26,10 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1080px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
 .logo-ico{width:30px;height:30px;display:block;flex:none;overflow:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
-.logo-ico rect{transition:stroke .25s ease,fill .25s ease}
-.logo-ico .bl,.logo-ico .br{transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
-.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px rgba(124,58,237,.3))}
-.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:#7C3AED}
+.logo-ico rect{fill:var(--surface);stroke:var(--line-2);transition:stroke .25s ease,fill .25s ease}
+.logo-ico .bl,.logo-ico .br{stroke:var(--accent);transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
+.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent))}
+.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:var(--accent);fill:var(--accent-soft)}
 .logo:hover .logo-ico .bl,.logo:focus-visible .logo-ico .bl{transform:translateX(-2.6px)}
 .logo:hover .logo-ico .br,.logo:focus-visible .logo-ico .br{transform:translateX(2.6px)}
 .logo:active .logo-ico{transform:scale(.95)}
@@ -117,7 +117,7 @@ function render(){
   +'<section class="box" aria-labelledby="h-plan"><h2 id="h-plan">Current plan</h2><div class="big">'+esc(m.planName)+'<span class="tag'+(paid?'':' off')+'">'+(paid?'ACTIVE':'FREE')+'</span></div>'
   +'<p class="sub">'+(paid?(m.planExpiresAt?'Active until '+fmtDate(m.planExpiresAt)+' (GMT+7)':'No expiry date'):'Upgrade for more daily requests and custom keys.')+'</p>'
   +'<div class="bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
-  +'<p class="note">'+(unl?'Unlimited requests. '+m.quota.used.toLocaleString('en-US')+' used today.':m.quota.used.toLocaleString('en-US')+' of '+m.quota.limit.toLocaleString('en-US')+' requests used today. Resets at 00:00 GMT.')+'</p></section>'
+  +'<p class="note">'+(unl?'Unlimited requests. '+m.quota.used.toLocaleString('en-US')+' used today.':m.quota.used.toLocaleString('en-US')+' of '+m.quota.limit.toLocaleString('en-US')+' requests used today. Resets at 00:00 GMT+7 (WIB).')+'</p></section>'
   +'<section class="box" aria-labelledby="h-bal"><h2 id="h-bal">Balance</h2><div class="big" id="bal">'+rp(m.balance)+'</div><p class="sub">Used to buy plans. Unused balance stays in your account.</p>'
   +'<div class="row"><a class="btn pri" target="_blank" rel="noopener" href="'+WA+'?text='+encodeURIComponent(topup)+'">Top up on WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="'+TG+'">Telegram</a></div>'
   +'<p class="note">Top-ups are paid by QRIS or bank transfer and confirmed by our team. Mention <b>'+esc(m.email)+'</b> so we can find your account.</p></section>'

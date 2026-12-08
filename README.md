@@ -80,7 +80,7 @@ Auth dan kuota otomatis. File berawalan `_` tidak dianggap endpoint. File yang r
 Kalau endpoint butuh paket npm baru, tambahkan juga `import 'nama-paket';` di `lib/registry.js` supaya ikut dibundel Vercel.
 
 ## Endpoint
-Semua pakai header `X-API-Key`, kuota reset 00:00 UTC, lewat batas -> 429.
+Semua pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 429.
 `GET /general/ping` (cek key, tidak memotong kuota), `GET /downloader/ytpost?url=<link post atau id>&max_width=0`
 (URL gambar full-res dari YouTube Community Post, kategori Downloader).
 `GET /maker/tulis?text=<teks>&format=jpg|png&scale=1-4` (kategori Maker, respons GAMBAR langsung, bukan JSON; butuh file asli `lib/assets/canvas-tulis.js`).

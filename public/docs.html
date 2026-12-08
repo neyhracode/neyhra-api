@@ -23,10 +23,10 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1280px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
 .logo-ico{width:30px;height:30px;display:block;flex:none;overflow:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
-.logo-ico rect{transition:stroke .25s ease,fill .25s ease}
-.logo-ico .bl,.logo-ico .br{transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
-.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px rgba(124,58,237,.3))}
-.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:#7C3AED}
+.logo-ico rect{fill:var(--surface);stroke:var(--line-2);transition:stroke .25s ease,fill .25s ease}
+.logo-ico .bl,.logo-ico .br{stroke:var(--accent);transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
+.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent))}
+.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:var(--accent);fill:var(--accent-soft)}
 .logo:hover .logo-ico .bl,.logo:focus-visible .logo-ico .bl{transform:translateX(-2.6px)}
 .logo:hover .logo-ico .br,.logo:focus-visible .logo-ico .br{transform:translateX(2.6px)}
 .logo:active .logo-ico{transform:scale(.95)}
@@ -177,7 +177,7 @@ let CATS=[]; /* diisi dari /api/catalog (lihat lib/endpoints.js) */
 const pin=(d,p)=>p.in||(d.m==='GET'?'query':'body');
 const CD={'200':['ok','OK','The request worked.'],'201':['ok','Created','The resource was created.'],
   '400':['er','Bad Request','A parameter is missing or invalid.'],'401':['wn','Unauthorized','The X-API-Key header is missing or the key is invalid.'],'501':['er','Not Implemented','This endpoint is not available yet.'],'502':['er','Bad Gateway','The upstream site could not be reached or read.'],'404':['er','Not Found','No resource matches that id.'],'405':['er','Method Not Allowed','This endpoint does not accept that HTTP method.'],
-  '429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT.'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.']};
+  '429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT+7 (WIB).'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.']};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -201,7 +201,7 @@ function renderSide(){
 $('#q').oninput=renderSide;
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setMenu(true);$('#q').focus()}});
 const HIST=[];let LANG='curl';try{LANG=localStorage.getItem('neyhra-lang')||'curl'}catch(e){}
-const resetIn=()=>{const d=new Date(),l=86400-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()),p=n=>String(n).padStart(2,'0');return p(Math.floor(l/3600)%24)+':'+p(Math.floor(l/60)%60)+':'+p(l%60)};
+const resetIn=()=>{const d=new Date(Date.now()+7*3600000),l=86400-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()),p=n=>String(n).padStart(2,'0');return p(Math.floor(l/3600)%24)+':'+p(Math.floor(l/60)%60)+':'+p(l%60)};
 const tickRs=()=>$$('.rs').forEach(x=>x.textContent=resetIn());setInterval(tickRs,1000);
 const histHTML=()=>HIST.length?'<div class="scroll"><table class="codes">'+HIST.map(h=>'<tr><td class="c'+h.c[0]+'"><b>'+h.c+'</b></td><td><span class="mt">'+h.m+'</span> '+esc(h.p)+' <span>· '+h.ms+' ms · '+h.t+'</span></td></tr>').join('')+'</table></div>':'<p class="empty">No requests yet. Run an endpoint and it will show up here.</p>';
 const num=n=>n.toLocaleString('en-US');
@@ -220,7 +220,7 @@ function overview(){
   +'<h2>Your API key</h2><p class="lead" style="margin-top:6px">Send it in the <code>'+HDR+'</code> header. Treat it like a password.</p>'
   +'<div class="box"><div class="keyrow"><input class="key" id="key" type="password" readonly value="'+ME.key+'" aria-label="Your API key">'
   +'<button class="ibtn" id="eye" type="button" aria-label="Show API key" aria-pressed="false"></button><button class="btn" id="cpk" type="button">Copy</button><button class="btn" type="button" data-act="regen">Regenerate</button></div>'+(ME.plan!=='Free'?'<div class="keyrow" style="padding-top:0"><input class="key" id="ckey" style="background:var(--bg)" placeholder="Custom key: 12 to 40 characters, letters, numbers, - and _" autocomplete="off" spellcheck="false" aria-label="Custom API key"><button class="btn" type="button" data-act="custom">Set custom key</button></div>':'')+'<p class="hint" id="keyMsg" style="padding:0 16px 14px;margin:0">Regenerating revokes the current key right away.'+(ME.plan==='Free'?' Custom keys come with Premium and VIP.':'')+'</p></div>'
-  +'<h2>Rate limits</h2><p class="lead" style="margin-top:6px">Every plan resets at 00:00 GMT (07:00 GMT+7), in <b class="rs mono"></b>. Past the limit you get a 429. Every response includes <code>X-RateLimit-Remaining</code>.</p>'
+  +'<h2>Rate limits</h2><p class="lead" style="margin-top:6px">Every plan resets at 00:00 GMT+7 (WIB), in <b class="rs mono"></b>. Past the limit you get a 429. Every response includes <code>X-RateLimit-Remaining</code>.</p>'
   +'<div class="box scroll"><table class="codes"><tr><td><b>Free</b></td><td>500 requests per day</td></tr><tr><td><b>Premium</b></td><td>10,000 requests per day</td></tr><tr><td><b>VIP</b></td><td>Unlimited</td></tr></table></div>'
   +'<h2>Recent requests</h2><div class="box">'+histHTML()+'</div></div>';
 }

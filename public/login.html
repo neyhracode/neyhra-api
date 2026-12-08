@@ -26,10 +26,10 @@ header{border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:10px;height:60px;padding:0 var(--pad);max-width:1160px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.02em}
 .logo-ico{width:30px;height:30px;display:block;flex:none;overflow:visible;transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .25s ease}
-.logo-ico rect{transition:stroke .25s ease,fill .25s ease}
-.logo-ico .bl,.logo-ico .br{transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
-.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px rgba(124,58,237,.3))}
-.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:#7C3AED}
+.logo-ico rect{fill:var(--surface);stroke:var(--line-2);transition:stroke .25s ease,fill .25s ease}
+.logo-ico .bl,.logo-ico .br{stroke:var(--accent);transition:transform .3s cubic-bezier(.34,1.56,.64,1),stroke .25s ease}
+.logo:hover .logo-ico,.logo:focus-visible .logo-ico{transform:scale(1.08);filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent))}
+.logo:hover .logo-ico rect,.logo:focus-visible .logo-ico rect{stroke:var(--accent);fill:var(--accent-soft)}
 .logo:hover .logo-ico .bl,.logo:focus-visible .logo-ico .bl{transform:translateX(-2.6px)}
 .logo:hover .logo-ico .br,.logo:focus-visible .logo-ico .br{transform:translateX(2.6px)}
 .logo:active .logo-ico{transform:scale(.95)}
@@ -98,7 +98,7 @@ main>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}main>*:nth-child(2){anim
     <ol class="steps">
       <li><span>01</span><div><b>Sign in with Google</b>Your account is created the first time you sign in.</div></li>
       <li><span>02</span><div><b>Copy your API key</b>It is waiting for you in the docs. Revoke it any time.</div></li>
-      <li><span>03</span><div><b>Send a request</b>Free plan: 500 requests a day, resetting at 00:00 GMT.</div></li>
+      <li><span>03</span><div><b>Send a request</b>Free plan: 500 requests a day, resetting at 00:00 GMT+7 (WIB).</div></li>
     </ol>
   </section>
 

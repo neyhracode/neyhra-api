@@ -71,6 +71,8 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .sub-l{list-style:none;margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid var(--line)}
 .sub-l .sl{font:13px var(--mono);padding:5px 8px}
 .mt{font:500 10px var(--mono);color:var(--accent-text);flex:none}
+.tg{font:500 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;border:1px solid currentColor;flex:none;margin-left:6px}
+.tg.nsfw{color:#d1365a}.tg.premium{color:#b7791f}
 .content{padding:clamp(24px,4vw,44px) var(--pad) 64px clamp(20px,4vw,44px);min-width:0}
 .sm{height:28px;padding:0 10px;font-size:13px}
 .bt{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
@@ -195,7 +197,7 @@ let CATS=[]; /* diisi dari /api/catalog (lihat lib/endpoints.js) */
 const pin=(d,p)=>p.in||(d.m==='GET'?'query':'body');
 const CD={'200':['ok','OK','The request worked.'],'201':['ok','Created','The resource was created.'],
   '400':['er','Bad Request','A parameter is missing or invalid.'],'401':['wn','Unauthorized','The X-API-Key header is missing or the key is invalid.'],'501':['er','Not Implemented','This endpoint is not available yet.'],'502':['er','Bad Gateway','The upstream site could not be reached or read.'],'404':['er','Not Found','No resource matches that id.'],'405':['er','Method Not Allowed','This endpoint does not accept that HTTP method.'],
-  '413':['er','Payload Too Large','The file is bigger than 4 MB. Use the link instead.'],'429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT+7 (WIB).'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.'],
+  '413':['er','Payload Too Large','The file is bigger than 4 MB. Use the link instead.'],'403':['wn','Forbidden','Premium/VIP only (NSFW or premium endpoint), or the server is missing the upstream login.'],'429':['wn','Too Many Requests','Daily quota used up, or sending too fast. Quotas reset at 00:00 GMT+7 (WIB).'],'500':['er','Internal Server Error','Something failed on our side. Try again shortly.'],
   '504':['er','Gateway Timeout','The upstream service took too long to answer. Try again.']};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -213,7 +215,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 function renderSide(){
   const q=$('#q').value.trim().toLowerCase();
   if(q){const h=CATS.flatMap(c=>c.eps.map((e,j)=>({c,e,j}))).filter(x=>(x.e.path+' '+x.e.desc+' '+x.e.m+' '+x.c.name).toLowerCase().includes(q));
-    $('#sl').innerHTML=h.length?h.map(x=>'<a class="sl" href="#'+slug(x.c.name)+'/'+x.j+'"><span class="mt">'+x.e.m+'</span>'+esc(x.e.path)+'</a>').join(''):'<p class="hint" style="padding:8px 10px">No endpoint matches "'+esc(q)+'".</p>';return}
+    $('#sl').innerHTML=h.length?h.map(x=>'<a class="sl" href="#'+slug(x.c.name)+'/'+x.j+'"><span class="mt">'+x.e.m+'</span>'+esc(x.e.path)+tagHTML(x.e.tags)+'</a>').join(''):'<p class="hint" style="padding:8px 10px">No endpoint matches "'+esc(q)+'".</p>';return}
   $('#sl').innerHTML='<a class="sl" href="#overview" '+(view==='overview'?'aria-current="true"':'')+'>Overview</a><h4>Endpoints</h4>'
   +CATS.map(c=>'<a class="sh" href="#'+slug(c.name)+'" '+(view===slug(c.name)?'aria-current="true"':'')+'>'+esc(c.name)+'<em>'+c.eps.length+'</em></a>').join('');
 }
@@ -263,17 +265,18 @@ const IC={ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-
 const codesFor=d=>{const ok=String(d.ok||200);
   return '<h3>HTTP status codes</h3><div class="scroll"><table class="codes">'+[ok,'400','401',...(/\{/.test(d.path)?['404']:[]),'405','429','500',...(d.soon?['501']:[]),...(d.codes||[])].filter(c=>CD[c]).map(c=>{const x=CD[c];return '<tr data-code="'+c+'"><td class="'+x[0]+'">'+IC[x[0]]+'<b>'+c+'</b></td><td><strong>'+x[1]+'</strong> <span>· '+x[2]+'</span></td></tr>'}).join('')+'</table></div>'};
 
+const tagHTML=t=>(t||[]).map(x=>'<span class="tg '+x+'">'+x+'</span>').join('');
 const flat=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?flat(v,p+k+'.'):[[p+k,typeof v]]);
-const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · '+(Array.isArray(p.opts)?'options: '+p.opts.map(o=>'<code>'+esc(o)+'</code>').join(', '):'e.g. <code>'+esc(p.ph||'')+'</code>')+'</td></tr>').join('')+'</table></div>':'';
+const paramsFor=e=>e.params.length?'<h3>Parameters</h3><div class="scroll"><table class="codes">'+e.params.map(p=>'<tr><td><b>'+p.n+'</b></td><td><span>'+(p.t||'string')+' · '+pin(e,p)+' · '+(p.req?'required':'optional')+'</span> · '+(Array.isArray(p.opts)?'options: '+p.opts.map(o=>'<code>'+esc(o)+'</code>'+((p.lock||[]).includes(o)?' <span class="tg nsfw">nsfw</span><span class="tg premium">premium</span>':'')).join(', '):'e.g. <code>'+esc(p.ph||'')+'</code>')+'</td></tr>').join('')+'</table></div>':'';
 const fieldHTML=(e,i,p)=>{const id='f'+i+p.n,lbl='<label for="'+id+'">'+esc(p.n)+'<span>'+(p.req?'required':'optional')+' · '+pin(e,p)+'</span></label>';
-  if(Array.isArray(p.opts))return '<div class="f">'+lbl+'<select id="'+id+'" data-p="'+p.n+'">'+p.opts.map(o=>'<option value="'+esc(o)+'"'+(String(o)===String(p.ph)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+  if(Array.isArray(p.opts))return '<div class="f">'+lbl+'<select id="'+id+'" data-p="'+p.n+'">'+p.opts.map(o=>'<option value="'+esc(o)+'"'+(String(o)===String(p.ph)?' selected':'')+'>'+esc(o)+((p.lock||[]).includes(o)?' (NSFW, Premium)':'')+'</option>').join('')+'</select></div>';
   if(p.t==='file')return '<div class="f">'+lbl+'<input id="'+id+'" type="file" data-p="'+p.n+'"'+(p.accept?' accept="'+esc(p.accept)+'"':'')+'>'+(p.ph?'<p class="hint" style="margin-top:4px">'+esc(p.ph)+'</p>':'')+'</div>';
   return '<div class="f">'+lbl+'<input id="'+id+'" data-p="'+p.n+'" placeholder="'+esc(p.ph||'')+'" autocomplete="off"></div>';};
 const fieldsFor=e=>e.image?'<h3>Response</h3><p class="hint">Mengembalikan gambar langsung (image/jpeg atau image/png), bukan JSON.</p>':'<h3>Response fields</h3>'+(e.mock?'<div class="scroll"><table class="codes">'+flat(e.mock).map(([k,t])=>'<tr><td><b>'+k+'</b></td><td><span>'+t+'</span></td></tr>').join('')+'</table></div>':'<p class="hint">No body. Check the status code.</p>');
 /* category view */
 function category(c){
   return '<div class="view"><h1>'+esc(c.name)+'</h1><p class="lead">'+c.eps.length+' endpoint'+(c.eps.length>1?'s':'')+'. Open one, fill the fields, and press Execute. Requests are real and count against your quota.</p>'
-  +c.eps.map((e,i)=>'<div class="ep'+(openEp===i?' open':'')+'" data-i="'+i+'" id="ep'+i+'"><button class="ep-q" type="button" aria-expanded="'+(openEp===i)+'"><span class="m '+e.m+'">'+e.m+'</span><span class="p">'+esc(e.path)+'</span><span class="d">'+esc(e.desc)+'</span><span class="chev" aria-hidden="true"></span></button>'
+  +c.eps.map((e,i)=>'<div class="ep'+(openEp===i?' open':'')+'" data-i="'+i+'" id="ep'+i+'"><button class="ep-q" type="button" aria-expanded="'+(openEp===i)+'"><span class="m '+e.m+'">'+e.m+'</span><span class="p">'+esc(e.path)+'</span>'+tagHTML(e.tags)+'<span class="d">'+esc(e.desc)+'</span><span class="chev" aria-hidden="true"></span></button>'
   +'<div class="ep-b"><div class="bt"><p class="hint" style="margin-top:12px">'+esc(e.desc)+'</p><button class="btn sm" style="margin-top:8px;flex:none" type="button" data-act="link" data-h="'+slug(c.name)+'/'+i+'">Copy link</button></div>'+paramsFor(e)+'<h3>Try it</h3>'
   +e.params.map(p=>fieldHTML(e,i,p)).join('')
   +'<div class="f"><label>API key<span>read only</span></label><input type="password" readonly value="'+ME.key+'" tabindex="-1"></div>'

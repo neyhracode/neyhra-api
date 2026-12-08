@@ -52,6 +52,13 @@ Tanpa cookie, endpoint Pixiv jalan sebagai tamu: `mode=r18`, ranking `*_r18`/`r1
 3. Jalan lokal (`vercel dev`): taruh di `.env.local` (sudah di `.gitignore`). Jangan commit cookie ke GitHub.
 Jangan logout dari Pixiv di browser itu, karena logout membatalkan `PHPSESSID`. Kalau suatu hari endpoint tadi mulai 403 lagi, ambil cookie baru dan ganti env-nya.
 
+## Tag Premium & NSFW
+Endpoint bisa dibatasi untuk Premium/VIP langsung di file endpoint-nya (`lib/endpoints/*.js`):
+- `premium: true` -> seluruh endpoint khusus Premium/VIP, tampil dengan tag **PREMIUM** di docs.
+- `nsfw: [{ n: 'mode', v: ['r18', 'all'] }]` -> hanya nilai parameter itu yang NSFW. Endpoint dapat tag **NSFW** + **PREMIUM**, opsi terkunci diberi label di docs.
+
+User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Saat ini terpasang di `pixiv/search` & `pixiv/discovery` (`mode=r18|all`) dan `pixiv/ranking` (`*_r18`, `r18g`).
+
 ## Halaman /admin (kasih Premium / VIP)
 Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).
 Klik **Manage**: pilih plan (Premium / VIP / Free untuk mencabut), durasi (1, 7, 10, 30, 90 hari, jumlah hari bebas, atau tanpa kedaluwarsa),

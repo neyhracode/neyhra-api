@@ -57,7 +57,7 @@ Endpoint bisa dibatasi untuk Premium/VIP langsung di file endpoint-nya (`lib/end
 - `premium: true` -> seluruh endpoint khusus Premium/VIP, tampil dengan tag **PREMIUM** di docs.
 - `nsfw: [{ n: 'mode', v: ['r18', 'all'] }]` -> hanya nilai parameter itu yang NSFW. Endpoint dapat tag **NSFW** + **PREMIUM**, opsi terkunci diberi label di docs.
 
-User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Aturannya: yang butuh cookie di server khusus Premium/VIP, yang tidak butuh cookie tetap bebas untuk Free. Terpasang di `pixiv/bookmarks`, `pixiv/following`, `pixiv/followers`, `pixiv/ugoira`, `pixiv/ugoira-gif`, `grok` (seluruh endpoint), serta `pixiv/search` & `pixiv/discovery` (`mode=r18`) dan `pixiv/ranking` (`*_r18`, `r18g`).
+User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Aturannya: yang butuh cookie di server khusus Premium/VIP, yang tidak butuh cookie tetap bebas untuk Free. Terpasang di `pixiv/bookmarks`, `pixiv/following`, `pixiv/followers`, `pixiv/ugoira`, `pixiv/ugoira-gif`, `grok` dan `mimo` (seluruh endpoint), serta `pixiv/search` & `pixiv/discovery` (`mode=r18`) dan `pixiv/ranking` (`*_r18`, `r18g`).
 
 ## Respons ringkas (`full` dan `fields`)
 - Endpoint yang punya pilihan versi hanya mengembalikan yang diminta. `pinterest` (`variant`) memberi `id`, `pinUrl`, `image`; `tiktok/video` (`quality`) tidak lagi menyertakan `downloads` semua kualitas; `tiktok/thumbnail` (`variant`) tidak lagi menyertakan `urls`. Tambah `full=true` untuk respons lengkap seperti dulu.
@@ -68,6 +68,9 @@ User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memot
 
 ## Kategori NSFW (XNXX)
 `GET /api/nsfw/xnxx/search?q=<kata kunci>&page=1`, `GET /api/nsfw/xnxx/detail?url=<link video xnxx.com>` (metadata saja: judul, uploader, tag, thumbnail) dan `GET /api/nsfw/xnxx/download?url=<link video xnxx.com>` (link unduhan low/high/HLS, endpoint sendiri). Ketiganya berkategori **NSFW** dan bertag NSFW di docs, khusus Premium/VIP (`premium: true`). `nsfw: true` di file endpoint = tag NSFW. Butuh paket `cheerio` (sudah di `package.json`). Akses langsung ke xnxx dicoba dulu; kalau gagal otomatis lewat proxy cadangan `https://uncors.netlify.app/?destination=` (tanpa env). Endpoint detail dan download hanya menerima link https://www.xnxx.com.
+
+## AI: MiMo (Xiaomi MiMo Studio)
+`POST /api/ai/mimo` (kategori AI, khusus Premium/VIP karena butuh cookie di server). Body/query: `prompt` (wajib), `model` (`mimo-v2.6-pro` default, `mimo-v2.6-flash`, `mimo-v2.5-pro`, `mimo-v2.5`), `conversationId` (lanjut percakapan), `enableThinking`, `webSearch`, `temperature`, `topP`. Isi env Vercel `MIMO_COOKIE` (cookie aistudio.xiaomimimo.com yang memuat `xiaomichatbot_ph`; boleh string cookie, JSON array, atau format Netscape), centang Sensitive, lalu **Redeploy**. Alternatif lokal: file `mimocook.txt` di root atau env `MIMO_COOK_FILE`. Cookie tidak bisa dikirim lewat request. Kalau cookie expired, endpoint menjawab 401. Logika di `lib/endpoints/_mimo.js`.
 
 ## Halaman /admin (kasih Premium / VIP)
 Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).

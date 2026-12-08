@@ -57,7 +57,7 @@ Endpoint bisa dibatasi untuk Premium/VIP langsung di file endpoint-nya (`lib/end
 - `premium: true` -> seluruh endpoint khusus Premium/VIP, tampil dengan tag **PREMIUM** di docs.
 - `nsfw: [{ n: 'mode', v: ['r18', 'all'] }]` -> hanya nilai parameter itu yang NSFW. Endpoint dapat tag **NSFW** + **PREMIUM**, opsi terkunci diberi label di docs.
 
-User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Saat ini terpasang di `pixiv/search` & `pixiv/discovery` (`mode=r18|all`) dan `pixiv/ranking` (`*_r18`, `r18g`).
+User Free yang memakai bagian terkunci dijawab `403` dan request itu tidak memotong kuota. Aturannya: yang butuh cookie di server khusus Premium/VIP, yang tidak butuh cookie tetap bebas untuk Free. Terpasang di `pixiv/bookmarks`, `pixiv/following`, `pixiv/followers`, `grok` (seluruh endpoint), serta `pixiv/search` & `pixiv/discovery` (`mode=r18`) dan `pixiv/ranking` (`*_r18`, `r18g`).
 
 ## Halaman /admin (kasih Premium / VIP)
 Buka `https://<domainmu>/admin`, login Google, lalu cari user lewat email atau user ID (atau klik **Premium & VIP users** untuk daftar yang sedang aktif).

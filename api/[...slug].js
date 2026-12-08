@@ -37,6 +37,21 @@ export default async function handler(req, res) {
       return res.status(200).json(await catalog());
     }
 
+    if (path === 'og') { // gambar Open Graph dinamis (/og.png), angka endpoint selalu terbaru
+      try {
+        const { renderOg } = await import('../lib/og.js');
+        const png = await renderOg();
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+        return res.status(200).send(png);
+      } catch (e) {
+        console.error('og render failed:', e && e.message);
+        res.setHeader('Cache-Control', 'public, s-maxage=60');
+        res.setHeader('Location', '/og-static.png');
+        return res.status(302).end();
+      }
+    }
+
     if (path === 'stats') {
       const [users, requests, endpoints] = await Promise.all([
         db().collection('users').count().get().then((s) => s.data().count),

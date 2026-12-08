@@ -88,6 +88,8 @@ Semua pakai header `X-API-Key`, kuota reset 00:00 GMT+7 (WIB), lewat batas -> 42
 `GET /maker/fakeCh?profile=<url foto>&name=<nama>&followers=<n>&description=<teks>&created=dd-mm-yyyy&reached=<n>&clean=<n>` (semua kategori Maker, respons GAMBAR langsung; aset di `lib/assets/canvas-memeKetagihan.js`, `canvas-kataTimothy.js`, `canvas-fakeCh.js`; `profile` hanya menerima URL http/https publik, maks 5 MB).
 `GET /search/pinterest?q=<kata kunci>&count=1-50&variant=orig|736x|474x|236x` (kategori Search, cari pin Pinterest, video dilewati, hasil diacak; logika scraper di `lib/endpoints/_pinterest.js`).
 `GET /stalk/stalkml?id=<user id>&zone=<zone id>` (kategori Stalk, nickname dan negara akun Mobile Legends; mengecek 3 provider publik paralel; logika di `lib/endpoints/_stalkml.js`).
+`GET /downloader/aio?url=<link>&server=auto|vdt|getdl|vidssave` (kategori Downloader, daftar link unduhan video/audio/foto dari banyak platform; auto = 3 provider dicoba bersamaan; logika di `lib/endpoints/_aio.js`, tanpa axios/cheerio).
+Gambar OG dinamis: `GET /og.png` (rewrite ke `/api/og`, dirender `lib/og.js`, jumlah endpoint diambil dari registry; font di `lib/assets/fonts/`). Kalau render gagal, redirect ke `public/og-static.png`.
 Tanpa key: `GET /api/health`, `GET /api/stats`, `GET /api/catalog`.
 API key dibuat otomatis: 7 karakter huruf kapital + angka (contoh `6MQLL83`). Key lama (`ney_...`) tetap jalan.
 Untuk situs: `GET /api/me`, `POST /api/me-key`, `POST /api/me-purchase`, `GET /api/me-orders` (pakai token login Firebase).

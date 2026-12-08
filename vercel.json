@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/og.png",
+      "destination": "/api/og"
+    },
+    {
       "source": "/information/:name",
       "destination": "/api/gw?k=information/:name"
     },

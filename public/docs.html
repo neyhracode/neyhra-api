@@ -60,8 +60,8 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .btn:disabled{opacity:.6;cursor:not-allowed}
 .ibtn svg{width:16px;height:16px}
 .menu{display:none}
-.shell{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:calc(100vh - 61px)}
-.side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow:auto;padding:20px 14px 28px var(--pad);border-right:1px solid var(--line)}
+.shell{display:grid;grid-template-columns:292px minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:calc(100vh - 61px)}
+.side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:20px 14px 28px var(--pad);border-right:1px solid var(--line)}
 .side h4{font-size:12px;font-weight:600;color:var(--faint);margin:18px 10px 6px}
 .sl,.sh{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:var(--r-sm);padding:7px 10px;font-size:14px;color:var(--mid);text-decoration:none}
 .sl:hover,.sh:hover{background:var(--sunken);color:var(--ink)}
@@ -71,6 +71,15 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .sub-l{list-style:none;margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid var(--line)}
 .sub-l .sl{font:13px var(--mono);padding:5px 8px}
 .mt{font:500 10px var(--mono);color:var(--accent-text);flex:none}
+.mt.POST{color:var(--ok)}
+.sl.sr{align-items:flex-start;gap:9px;padding:8px 10px}
+.sl.sr .mt{min-width:34px;text-align:center;padding:2px 5px;border-radius:4px;background:var(--accent-soft);margin-top:1px}
+.sl.sr .mt.POST{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.sr-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sr-path{font:12.5px/1.35 var(--mono);color:var(--mid);overflow-wrap:anywhere}
+.sl.sr:hover .sr-path{color:var(--ink)}
+.sr-tags{display:flex;flex-wrap:wrap;gap:4px}
+.sr-tags .tg{margin-left:0;font-size:9.5px;padding:1px 5px;line-height:1.3}
 .tg{font:500 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;border:1px solid currentColor;flex:none;margin-left:6px}
 .tg.nsfw{color:#d1365a}.tg.premium{color:#b7791f}
 .content{padding:clamp(24px,4vw,44px) var(--pad) 64px clamp(20px,4vw,44px);min-width:0}
@@ -245,7 +254,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 function renderSide(){
   const q=$('#q').value.trim().toLowerCase();
   if(q){const h=CATS.flatMap(c=>c.eps.map((e,j)=>({c,e,j}))).filter(x=>(x.e.path+' '+x.e.desc+' '+x.e.m+' '+x.c.name).toLowerCase().includes(q));
-    $('#sl').innerHTML=h.length?h.map(x=>'<a class="sl" href="#'+slug(x.c.name)+'/'+x.j+'"><span class="mt">'+x.e.m+'</span>'+esc(x.e.path)+tagHTML(x.e.tags)+'</a>').join(''):'<p class="hint" style="padding:8px 10px">No endpoint matches "'+esc(q)+'".</p>';return}
+    $('#sl').innerHTML=h.length?h.map(x=>'<a class="sl sr" href="#'+slug(x.c.name)+'/'+x.j+'" title="'+esc(x.e.path)+'"><span class="mt '+x.e.m+'">'+x.e.m+'</span><span class="sr-info"><span class="sr-path">'+esc(x.e.path)+'</span>'+(x.e.tags&&x.e.tags.length?'<span class="sr-tags">'+tagHTML(x.e.tags)+'</span>':'')+'</span></a>').join(''):'<p class="hint" style="padding:8px 10px">No endpoint matches "'+esc(q)+'".</p>';return}
   $('#sl').innerHTML='<a class="sl" href="#overview" '+(view==='overview'?'aria-current="true"':'')+'>Overview</a><h4>Endpoints</h4>'
   +CATS.map(c=>'<a class="sh" href="#'+slug(c.name)+'" '+(view===slug(c.name)?'aria-current="true"':'')+'>'+esc(c.name)+'<em>'+c.eps.length+'</em></a>').join('');
 }
@@ -347,13 +356,19 @@ const readDataUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=(
 function snips(m,url,body,img){
   const safe=body?Object.fromEntries(Object.entries(body).map(([k,v])=>[k,typeof v==='string'&&v.length>140&&/^data:[^;]+;base64,/i.test(v)?v.slice(0,48)+'...<base64>':v])):null;
   const j=safe?JSON.stringify(safe):null,K=ME.key;
+  const u=new URL(url),epPath=u.pathname,qObj=Object.fromEntries(u.searchParams),hasQ=Object.keys(qObj).length>0;
+  const sdkCall=m==='GET'
+    ?'api.get("'+epPath+'"'+(hasQ?', { query: '+JSON.stringify(qObj)+' }':'')+')'
+    :'api.'+m.toLowerCase()+'("'+epPath+'"'+(j?', '+j:'')+(hasQ?', { query: '+JSON.stringify(qObj)+' }':'')+')';
   if(img)return{
   curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'" \\\n  -o result.jpg',
   node:'import { writeFile } from "node:fs/promises";\n\nconst res = await fetch("'+url+'", {\n  headers: { "'+HDR+'": "'+K+'" }\n});\nconsole.log(res.status, res.headers.get("content-type"));\nawait writeFile("result.jpg", Buffer.from(await res.arrayBuffer()));',
+  neyhra:'// npm i neyhra-api\nimport { writeFile } from "node:fs/promises";\nimport { NeyhraAPI } from "neyhra-api";\n\nconst api = new NeyhraAPI("'+K+'");\nconst res = await '+sdkCall+';\nconsole.log(res.status, res.headers["content-type"]);\nawait writeFile("result.jpg", Buffer.from(res.data));',
   python:'import requests\n\nres = requests.get(\n    "'+url+'",\n    headers={"'+HDR+'": "'+K+'"},\n)\nprint(res.status_code, res.headers["content-type"])\nopen("result.jpg", "wb").write(res.content)'};
   return{
   curl:'curl -X '+m+' "'+url+'" \\\n  -H "'+HDR+': '+K+'"'+(j?' \\\n  -H "Content-Type: application/json" \\\n  -d \''+j+'\'':''),
   node:'const res = await fetch("'+url+'", {\n  method: "'+m+'",\n  headers: { "'+HDR+'": "'+K+'"'+(j?', "Content-Type": "application/json"':'')+' }'+(j?',\n  body: JSON.stringify('+j+')':'')+'\n});\nconsole.log(res.status, await res.text());',
+  neyhra:'// npm i neyhra-api\nimport { NeyhraAPI } from "neyhra-api";\n\nconst api = new NeyhraAPI("'+K+'");\nconst res = await '+sdkCall+';\nconsole.log(res.status, res.data);',
   python:'import requests\n\nres = requests.request(\n    "'+m+'",\n    "'+url+'",\n    headers={"'+HDR+'": "'+K+'"},'+(j?'\n    json='+j+',':'')+'\n)\nprint(res.status_code, res.text)'}}
 $('#main').addEventListener('click',async e=>{
   const act=e.target.closest('[data-act]');
@@ -381,7 +396,7 @@ $('#main').addEventListener('click',async e=>{
     if(i.type==='file'){
       const f=i.files&&i.files[0];
       if(f){
-        if(f.size>3*1024*1024){out.innerHTML='<p class="hint c4">File terlalu besar ('+(f.size/1048576).toFixed(2)+' MB). Maksimal upload langsung 3 MB (batas payload Vercel 4.5 MB). Untuk gambar lebih besar, gunakan parameter url.</p>';return}
+        if(f.size>15*1024*1024){out.innerHTML='<p class="hint c4">File terlalu besar ('+(f.size/1048576).toFixed(2)+' MB). Maksimal upload langsung 15 MB. Untuk gambar lebih besar, gunakan parameter url.</p>';return}
         bd[p.n]=await readDataUrl(f);
       }else if(p.req)miss.push(p.n);
       continue;
@@ -403,7 +418,7 @@ $('#main').addEventListener('click',async e=>{
   const k='c'+(code==='0'?'5':code[0]);
   b.disabled=false;b.classList.remove('busy');b.textContent='Execute';
   const showImg=img||previewUrl;
-  out.innerHTML='<h3>Request</h3><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="curl" aria-selected="true">cURL</button><button class="tab" role="tab" data-t="node" aria-selected="false">Node.js</button><button class="tab" role="tab" data-t="python" aria-selected="false">Python</button><button class="btn cp" type="button">Copy</button></div><pre class="snip" style="border-top:0;border-radius:0 0 6px 6px"></pre>'
+  out.innerHTML='<h3>Request</h3><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="curl" aria-selected="true">cURL</button><button class="tab" role="tab" data-t="node" aria-selected="false">Node.js</button><button class="tab" role="tab" data-t="neyhra" aria-selected="false">@neyhra/api</button><button class="tab" role="tab" data-t="python" aria-selected="false">Python</button><button class="btn cp" type="button">Copy</button></div><pre class="snip" style="border-top:0;border-radius:0 0 6px 6px"></pre>'
    +'<h3>Response</h3><div class="res-h"><span class="badge '+k+'">'+(code==='0'?'ERR':code)+'</span><span>'+took+' ms</span><span class="sp"></span>'+(img?'<a class="btn sm" href="'+img+'" download="result.'+imgExt+'">Download</a>':(previewUrl?'<a class="btn sm" href="'+esc(previewUrl)+'" target="_blank" rel="noopener">Open image</a>':'')+'<button class="btn sm" type="button" data-act="rcopy">Copy</button><button class="btn sm" type="button" data-act="rdl">Download</button>')+'</div>'+(showImg?'<img src="'+esc(showImg)+'" alt="Result" style="display:block;max-width:100%;height:auto;margin:8px 0;border-radius:6px;border:1px solid rgba(128,128,128,.3)">':'')+'<pre class="resp">'+esc(body===null?'(no content)':typeof body==='string'?body:JSON.stringify(body,null,2))+'</pre><p class="hint mono">X-RateLimit-Remaining: '+esc(remaining===null?'n/a':remaining)+'</p>'
    +(code==='429'?'<p class="hint c4">Your daily quota is used up. Resets in <b class="rs mono"></b>. <a class="btn pri sm" href="/profile">Upgrade plan</a></p>':'');
   HIST.unshift({t:new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour12:false}),m:def.m,p:url.replace(BASE,''),c:code,ms:took});HIST.length=Math.min(HIST.length,8);tickRs();

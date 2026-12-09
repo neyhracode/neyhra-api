@@ -6,7 +6,11 @@ import { endpointCount, catalog, skippedEndpoints } from '../lib/registry.js';
 import { db } from '../lib/firebase.js';
 import { redis } from '../lib/redis.js';
 
-// One catch-all function keeps us far below Vercel's per-deployment function limit.
+let ogCache = null;
+let statsCache = null;
+let statsExp = 0;
+
+// One catch-all handler for all /api/* routes.
 export default async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -38,29 +42,36 @@ export default async function handler(req, res) {
       return res.status(200).json(await catalog());
     }
 
-    if (path === 'og') { // gambar Open Graph dinamis (/og.png), angka endpoint selalu terbaru
+    if (path === 'og') { // gambar Open Graph dinamis (/og.png), di-cache di memori VPS
       try {
-        const { renderOg } = await import('../lib/og.js');
-        const png = await renderOg();
+        if (!ogCache) {
+          const { renderOg } = await import('../lib/og.js');
+          ogCache = await renderOg();
+        }
         res.setHeader('Content-Type', 'image/png');
-        res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-        return res.status(200).send(png);
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600');
+        return res.status(200).send(ogCache);
       } catch (e) {
         console.error('og render failed:', e && e.message);
-        res.setHeader('Cache-Control', 'public, s-maxage=60');
+        res.setHeader('Cache-Control', 'public, max-age=60');
         res.setHeader('Location', '/og-static.png');
         return res.status(302).end();
       }
     }
 
     if (path === 'stats') {
-      const [users, requests, endpoints] = await Promise.all([
-        db().collection('users').count().get().then((s) => s.data().count),
-        redis().get('stats:requests'),
-        endpointCount(),
-      ]);
-      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-      return res.status(200).json({ users, requests: Number(requests) || 0, endpoints });
+      const now = Date.now();
+      if (!statsCache || now > statsExp) {
+        const [users, requests, endpoints] = await Promise.all([
+          db().collection('users').count().get().then((s) => s.data().count),
+          redis().get('stats:requests'),
+          endpointCount(),
+        ]);
+        statsCache = { users, requests: Number(requests) || 0, endpoints };
+        statsExp = now + 60_000;
+      }
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
+      return res.status(200).json(statsCache);
     }
 
     if (path === 'me') {
